@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate 2D Soccer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            background: #2e8b57;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+        
+        #field {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        
+        #center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+        
+        #center-line {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: white;
+        }
+        
+        .goal {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid white;
+        }
+        
+        #goal-left {
+            left: 0;
+            border-right: none;
+            border-radius: 5px 0 0 5px;
+        }
+        
+        #goal-right {
+            right: 0;
+            border-left: none;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .goal-area {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100px;
+            height: 150px;
+            border: 2px solid white;
+        }
+        
+        #goal-area-left {
+            left: 0;
+            border-right: none;
+        }
+        
+        #goal-area-right {
+            right: 0;
+            border-left: none;
+        }
+        
+        .player {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            transition: transform 0.1s;
+            z-index: 10;
+        }
+        
+        .player::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            z-index: -1;
+        }
+        
+        #player1 {
+            background: #3498db;
+            left: 100px;
+            top: 250px;
+        }
+        
+        #player2 {
+            background: #e74c3c;
+            left: 700px;
+            top: 250px;
+        }
+        
+        #ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            left: 400px;
+            top: 250px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            z-index: 5;
+        }
+        
+        #score-board {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 30px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        #timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 18px;
+        }
+        
+        #start-screen, #game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .title {
+            font-size: 48px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            color: #f1c40f;
+        }
+        
+        .subtitle {
+            font-size: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            font-size: 20px;
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        #game-over-screen {
+            display: none;
+        }
+        
+        #winner-text {
+            font-size: 36px;
+            margin-bottom: 30px;
+            color: #f1c40f;
+        }
+        
+        .celebration {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #f1c40f;
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 50;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        .control-box {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .control-title {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .control-keys {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .key {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        #power-meter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        #power-level {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2ecc71, #f1c40f, #e74c3c);
+            transition: width 0.05s;
+        }
+        
+        .stadium {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 50%, rgba(0, 0, 0, 0.1) 100%);
+            z-index: -1;
+        }
+        
+        .crowd {
+            position: absolute;
+            width: 100%;
+            height: 50px;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.1),
+                rgba(255, 255, 255, 0.1) 10px,
+                rgba(0, 0, 0, 0.1) 10px,
+                rgba(0, 0, 0, 0.1) 20px
+            );
+            bottom: 0;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div class="stadium"></div>
+        <div class="crowd"></div>
+        <div id="field">
+            <div id="center-circle"></div>
+            <div id="center-line"></div>
+            <div id="goal-left" class="goal"></div>
+            <div id="goal-right" class="goal"></div>
+            <div id="goal-area-left" class="goal-area"></div>
+            <div id="goal-area-right" class="goal-area"></div>
+            
+            <div id="player1" class="player"></div>
+            <div id="player2" class="player"></div>
+            <div id="ball"></div>
+            
+            <div id="score-board">
+                <span id="score1">0</span>
+                <span style="margin: 0 20px;">-</span>
+                <span id="score2">0</span>
+            </div>
+            
+            <div id="timer">02:00</div>
+            
+            <div id="power-meter">
+                <div id="power-level"></div>
+            </div>
+            
+            <div class="controls">
+                <div class="control-box">
+                    <div class="control-title">Player 1 (Blue)</div>
+                    <div class="control-keys">
+                        <div class="key">W</div>
+                        <div class="key">A</div>
+                        <div class="key">S</div>
+                        <div class="key">D</div>
+                        <div class="key">Space</div>
+                    </div>
+                </div>
+                <div class="control-box">
+                    <div class="control-title">Player 2 (Red)</div>
+                    <div class="control-keys">
+                        <div class="key">↑</div>
+                        <div class="key">←</div>
+                        <div class="key">↓</div>
+                        <div class="key">→</div>
+                        <div class="key">Enter</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="start-screen">
+            <h1 class="title">ULTIMATE 2D SOCCER</h1>
+            <p class="subtitle">Score more goals than your opponent in 2 minutes!</p>
+            <button id="start-btn" class="btn">START GAME</button>
+            <button id="how-to-play-btn" class="btn">HOW TO PLAY</button>
+        </div>
+        
+        <div id="game-over-screen">
+            <h1 class="title">GAME OVER</h1>
+            <div id="winner-text"></div>
+            <button id="restart-btn" class="btn">PLAY AGAIN</button>
+            <button id="menu-btn" class="btn">MAIN MENU</button>
+        </div>
+    </div>
+
+    <audio id="kick-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-soccer-ball-hard-kick-3057.mp3" preload="auto"></audio>
+    <audio id="goal-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" preload="auto"></audio>
+    <audio id="whistle-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-referee-whistle-886.mp3" preload="auto"></audio>
+    <audio id="crowd-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-crowd-cheering-2226.mp3" preload="auto"></audio>
+    <audio id="bg-music" loop src="https://assets.mixkit.co/music/preview/mixkit-game-show-suspense-waiting-668.mp3" preload="auto"></audio>
+
+    <script>
+        // Game elements
+        const gameContainer = document.getElementById('game-container');
+        const field = document.getElementById('field');
+        const player1 = document.getElementById('player1');
+        const player2 = document.getElementById('player2');
+        const ball = document.getElementById('ball');
+        const score1 = document.getElementById('score1');
+        const score2 = document.getElementById('score2');
+        const timer = document.getElementById('timer');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const startBtn = document.getElementById('start-btn');
+        const howToPlayBtn = document.getElementById('how-to-play-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const menuBtn = document.getElementById('menu-btn');
+        const winnerText = document.getElementById('winner-text');
+        const powerMeter = document.getElementById('power-meter');
+        const powerLevel = document.getElementById('power-level');
+        
+        // Audio elements
+        const kickSound = document.getElementById('kick-sound');
+        const goalSound = document.getElementById('goal-sound');
+        const whistleSound = document.getElementById('whistle-sound');
+        const crowdSound = document.getElementById('crowd-sound');
+        const bgMusic = document.getElementById('bg-music');
+        
+        // Game variables
+        let gameRunning = false;
+        let gameTime = 120; // 2 minutes in seconds
+        let scorePlayer1 = 0;
+        let scorePlayer2 = 0;
+        let timerInterval;
+        let gameLoop;
+        let lastTimestamp = 0;
+        
+        // Player positions and velocities
+        const players = {
+            player1: {
+                x: 100,
+                y: 250,
+                vx: 0,
+                vy: 0,
+                speed: 3,
+                radius: 15,
+                color: '#3498db',
+                keys: {
+                    up: 'w',
+                    left: 'a',
+                    down: 's',
+                    right: 'd',
+                    kick: ' '
+                },
+                keyState: {
+                    up: false,
+                    left: false,
+                    down: false,
+                    right: false
+                }
+            },
+            player2: {
+                x: 700,
+                y: 250,
+                vx: 0,
+                vy: 0,
+                speed: 3,
+                radius: 15,
+                color: '#e74c3c',
+                keys: {
+                    up: 'ArrowUp',
+                    left: 'ArrowLeft',
+                    down: 'ArrowDown',
+                    right: 'ArrowRight',
+                    kick: 'Enter'
+                },
+                keyState: {
+                    up: false,
+                    left: false,
+                    down: false,
+                    right: false
+                }
+            }
+        };
+        
+        // Ball properties
+        const ballObj = {
+            x: 400,
+            y: 250,
+            vx: 0,
+            vy: 0,
+            radius: 10,
+            friction: 0.98,
+            maxSpeed: 15
+        };
+        
+        // Field boundaries
+        const fieldBounds = {
+            left: 0,
+            right: 800,
+            top: 0,
+            bottom: 500
+        };
+        
+        // Goal areas
+        const goals = {
+            left: {
+                x: 0,
+                y: 210,
+                width: 20,
+                height: 80
+            },
+            right: {
+                x: 780,
+                y: 210,
+                width: 20,
+                height: 80
+            }
+        };
+        
+        // Power shot variables
+        let poweringUp = false;
+        let powerUpStart = 0;
+        let powerUpPlayer = null;
+        const powerUpMaxTime = 1000; // 1 second to max power
+        
+        // Key state tracking
+        const keysPressed = {};
+        
+        // Initialize game
+        function initGame() {
+            // Reset scores
+            scorePlayer1 = 0;
+            scorePlayer2 = 0;
+            score1.textContent = '0';
+            score2.textContent = '0';
+            
+            // Reset timer
+            gameTime = 120;
+            updateTimerDisplay();
+            
+            // Reset positions
+            resetPositions();
+            
+            // Hide start screen and game over screen
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            
+            // Show game elements
+            field.style.display = 'block';
+            
+            // Start game loop
+            gameRunning = true;
+            lastTimestamp = performance.now();
+            gameLoop = requestAnimationFrame(updateGame);
+            
+            // Start timer
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Play background music
+            bgMusic.currentTime = 0;
+            bgMusic.volume = 0.3;
+            bgMusic.play();
+            
+            // Play whistle sound
+            whistleSound.currentTime = 0;
+            whistleSound.play();
+        }
+        
+        // Reset player and ball positions
+        function resetPositions() {
+            players.player1.x = 100;
+            players.player1.y = 250;
+            players.player1.vx = 0;
+            players.player1.vy = 0;
+            
+            players.player2.x = 700;
+            players.player2.y = 250;
+            players.player2.vx = 0;
+            players.player2.vy = 0;
+            
+            ballObj.x = 400;
+            ballObj.y = 250;
+            ballObj.vx = 0;
+            ballObj.vy = 0;
+            
+            updatePlayerElements();
+            updateBallElement();
+        }
+        
+        // Update timer
+        function updateTimer() {
+            gameTime--;
+            updateTimerDisplay();
+            
+            if (gameTime <= 0) {
+                endGame();
+            }
+        }
+        
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(gameTime / 60);
+            const seconds = gameTime % 60;
+            timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Flash red when time is running out
+            if (gameTime <= 10) {
+                timer.style.color = 'red';
+                timer.style.animation = 'pulse 0.5s infinite';
+            } else {
+                timer.style.color = 'white';
+                timer.style.animation = 'none';
+            }
+        }
+        
+        // End game
+        function endGame() {
+            gameRunning = false;
+            clearInterval(timerInterval);
+            cancelAnimationFrame(gameLoop);
+            
+            // Determine winner
+            let winnerMessage = '';
+            if (scorePlayer1 > scorePlayer2) {
+                winnerMessage = 'BLUE PLAYER WINS!';
+            } else if (scorePlayer2 > scorePlayer1) {
+                winnerMessage = 'RED PLAYER WINS!';
+            } else {
+                winnerMessage = 'IT\'S A TIE!';
+            }
+            
+            winnerText.textContent = winnerMessage;
+            gameOverScreen.style.display = 'flex';
+            
+            // Play crowd sound
+            crowdSound.currentTime = 0;
+            crowdSound.play();
+            
+            // Stop background music
+            bgMusic.pause();
+        }
+        
+        // Main game loop
+        function updateGame(timestamp) {
+            if (!gameRunning) return;
+            
+            const deltaTime = timestamp - lastTimestamp;
+            lastTimestamp = timestamp;
+            
+            // Update players
+            updatePlayer(players.player1, deltaTime);
+            updatePlayer(players.player2, deltaTime);
+            
+            // Update ball
+            updateBall(deltaTime);
+            
+            // Check for goals
+            checkGoals();
+            
+            // Check for collisions
+            checkCollisions();
+            
+            // Update power meter if powering up
+            if (poweringUp) {
+                const powerUpTime = timestamp - powerUpStart;
+                const powerPercent = Math.min(powerUpTime / powerUpMaxTime, 1) * 100;
+                powerLevel.style.width = `${powerPercent}%`;
+                
+                // Flash when at max power
+                if (powerPercent >= 100) {
+                    powerLevel.style.animation = 'pulse 0.3s infinite';
+                } else {
+                    powerLevel.style.animation = 'none';
+                }
+            }
+            
+            // Update DOM elements
+            updatePlayerElements();
+            updateBallElement();
+            
+            // Continue game loop
+            gameLoop = requestAnimationFrame(updateGame);
+        }
+        
+        // Update player position and velocity
+        function updatePlayer(player, deltaTime) {
+            // Apply friction
+            player.vx *= 0.9;
+            player.vy *= 0.9;
+            
+            // Handle keyboard input
+            if (player.keyState.up) player.vy = -player.speed;
+            if (player.keyState.down) player.vy = player.speed;
+            if (player.keyState.left) player.vx = -player.speed;
+            if (player.keyState.right) player.vx = player.speed;
+            
+            // Update position
+            player.x += player.vx;
+            player.y += player.vy;
+            
+            // Keep player within bounds
+            player.x = Math.max(fieldBounds.left + player.radius, Math.min(fieldBounds.right - player.radius, player.x));
+            player.y = Math.max(fieldBounds.top + player.radius, Math.min(fieldBounds.bottom - player.radius, player.y));
+        }
+        
+        // Update ball position and velocity
+        function updateBall(deltaTime) {
+            // Apply friction
+            ballObj.vx *= ballObj.friction;
+            ballObj.vy *= ballObj.friction;
+            
+            // Limit speed
+            const speed = Math.sqrt(ballObj.vx * ballObj.vx + ballObj.vy * ballObj.vy);
+            if (speed > ballObj.maxSpeed) {
+                ballObj.vx = (ballObj.vx / speed) * ballObj.maxSpeed;
+                ballObj.vy = (ballObj.vy / speed) * ballObj.maxSpeed;
+            }
+            
+            // Update position
+            ballObj.x += ballObj.vx;
+            ballObj.y += ballObj.vy;
+            
+            // Bounce off walls
+            if (ballObj.x - ballObj.radius < fieldBounds.left || ballObj.x + ballObj.radius > fieldBounds.right) {
+                ballObj.vx = -ballObj.vx * 0.8;
+                ballObj.x = Math.max(fieldBounds.left + ballObj.radius, Math.min(fieldBounds.right - ballObj.radius, ballObj.x));
+                kickSound.currentTime = 0;
+                kickSound.play();
+            }
+            
+            if (ballObj.y - ballObj.radius < fieldBounds.top || ballObj.y + ballObj.radius > fieldBounds.bottom) {
+                ballObj.vy = -ballObj.vy * 0.8;
+                ballObj.y = Math.max(fieldBounds.top + ballObj.radius, Math.min(fieldBounds.bottom - ballObj.radius, ballObj.y));
+                kickSound.currentTime = 0;
+                kickSound.play();
+            }
+        }
+        
+        // Check for goals
+        function checkGoals() {
+            // Check left goal
+            if (ballObj.x - ballObj.radius < goals.left.x + goals.left.width &&
+                ballObj.y > goals.left.y && 
+                ballObj.y < goals.left.y + goals.left.height) {
+                scorePlayer2++;
+                score2.textContent = scorePlayer2;
+                goalScored('right');
+            }
+            
+            // Check right goal
+            if (ballObj.x + ballObj.radius > goals.right.x &&
+                ballObj.y > goals.right.y && 
+                ballObj.y < goals.right.y + goals.right.height) {
+                scorePlayer1++;
+                score1.textContent = scorePlayer1;
+                goalScored('left');
+            }
+        }
+        
+        // Handle goal scored
+        function goalScored(scoringSide) {
+            // Play goal sound
+            goalSound.currentTime = 0;
+            goalSound.play();
+            
+            // Create celebration particles
+            createCelebration(scoringSide);
+            
+            // Pause game briefly
+            gameRunning = false;
+            clearInterval(timerInterval);
+            cancelAnimationFrame(gameLoop);
+            
+            // Reset after delay
+            setTimeout(() => {
+                resetPositions();
+                gameRunning = true;
+                lastTimestamp = performance.now();
+                gameLoop = requestAnimationFrame(updateGame);
+                timerInterval = setInterval(updateTimer, 1000);
+                
+                // Play whistle sound
+                whistleSound.currentTime = 0;
+                whistleSound.play();
+            }, 2000);
+        }
+        
+        // Create celebration particles
+        function createCelebration(side) {
+            const centerX = side === 'left' ? 200 : 600;
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'celebration';
+                particle.style.left = `${centerX}px`;
+                particle.style.top = `${Math.random() * 400 + 50}px`;
+                particle.style.backgroundColor = `hsl(${Math.random() * 60 + (side === 'left' ? 180 : 0)}, 100%, 50%)`;
+                field.appendChild(particle);
+                
+                // Animate particle
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                const duration = Math.random() * 1000 + 1000;
+                
+                setTimeout(() => {
+                    particle.style.opacity = '1';
+                    particle.style.transform = `translate(${Math.cos(angle) * speed * 50}px, ${Math.sin(angle) * speed * 50}px)`;
+                    particle.style.transition = `all ${duration / 1000}s ease-out`;
+                    
+                    setTimeout(() => {
+                        particle.style.opacity = '0';
+                        setTimeout(() => {
+                            if (particle.parentNode) {
+                                particle.parentNode.removeChild(particle);
+                            }
+                        }, 500);
+                    }, duration - 500);
+                }, 10);
+            }
+        }
+        
+        // Check for collisions between players and ball
+        function checkCollisions() {
+            // Player 1
+            checkPlayerBallCollision(players.player1);
+            
+            // Player 2
+            checkPlayerBallCollision(players.player2);
+        }
+        
+        // Check collision between a player and the ball
+        function checkPlayerBallCollision(player) {
+            const dx = ballObj.x - player.x;
+            const dy = ballObj.y - player.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < player.radius + ballObj.radius) {
+                // Collision detected
+                const angle = Math.atan2(dy, dx);
+                const overlap = player.radius + ballObj.radius - distance;
+                
+                // Reposition ball
+                ballObj.x += Math.cos(angle) * overlap * 0.5;
+                ballObj.y += Math.sin(angle) * overlap * 0.5;
+                
+                // Calculate new velocity for ball
+                const power = Math.sqrt(player.vx * player.vx + player.vy * player.vy);
+                const boost = poweringUp && powerUpPlayer === player ? 2.5 : 1.5;
+                
+                ballObj.vx = (ballObj.vx + player.vx * boost) * 1.2;
+                ballObj.vy = (ballObj.vy + player.vy * boost) * 1.2;
+                
+                // Play kick sound
+                kickSound.currentTime = 0;
+                kickSound.play();
+                
+                // Reset power up if this player was powering up
+                if (powerUpPlayer === player) {
+                    poweringUp = false;
+                    powerMeter.style.display = 'none';
+                }
+            }
+        }
+        
+        // Update player DOM elements
+        function updatePlayerElements() {
+            player1.style.left = `${players.player1.x - players.player1.radius}px`;
+            player1.style.top = `${players.player1.y - players.player1.radius}px`;
+            player1.style.backgroundColor = players.player1.color;
+            
+            player2.style.left = `${players.player2.x - players.player2.radius}px`;
+            player2.style.top = `${players.player2.y - players.player2.radius}px`;
+            player2.style.backgroundColor = players.player2.color;
+            
+            // Add tilt effect based on movement
+            player1.style.transform = `rotate(${players.player1.vx * 5}deg)`;
+            player2.style.transform = `rotate(${players.player2.vx * 5}deg)`;
+        }
+        
+        // Update ball DOM element
+        function updateBallElement() {
+            ball.style.left = `${ballObj.x - ballObj.radius}px`;
+            ball.style.top = `${ballObj.y - ballObj.radius}px`;
+            
+            // Add spin effect based on velocity
+            const spin = (ballObj.vx + ballObj.vy) * 2;
+            ball.style.transform = `rotate(${spin}deg)`;
+        }
+        
+        // Handle keyboard input
+        function handleKeyDown(e) {
+            keysPressed[e.key] = true;
+            
+            // Player 1 controls
+            if (e.key === players.player1.keys.up) players.player1.keyState.up = true;
+            if (e.key === players.player1.keys.down) players.player1.keyState.down = true;
+            if (e.key === players.player1.keys.left) players.player1.keyState.left = true;
+            if (e.key === players.player1.keys.right) players.player1.keyState.right = true;
+            
+            // Player 2 controls
+            if (e.key === players.player2.keys.up) players.player2.keyState.up = true;
+            if (e.key === players.player2.keys.down) players.player2.keyState.down = true;
+            if (e.key === players.player2.keys.left) players.player2.keyState.left = true;
+            if (e.key === players.player2.keys.right) players.player2.keyState.right = true;
+            
+            // Start power up for player 1
+            if (e.key === players.player1.keys.kick && !poweringUp) {
+                const dx = ballObj.x - players.player1.x;
+                const dy = ballObj.y - players.player1.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < players.player1.radius + ballObj.radius + 30) {
+                    poweringUp = true;
+                    powerUpStart = performance.now();
+                    powerUpPlayer = players.player1;
+                    powerMeter.style.display = 'block';
+                    powerLevel.style.width = '0%';
+                }
+            }
+            
+            // Start power up for player 2
+            if (e.key === players.player2.keys.kick && !poweringUp) {
+                const dx = ballObj.x - players.player2.x;
+                const dy = ballObj.y - players.player2.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < players.player2.radius + ballObj.radius + 30) {
+                    poweringUp = true;
+                    powerUpStart = performance.now();
+                    powerUpPlayer = players.player2;
+                    powerMeter.style.display = 'block';
+                    powerLevel.style.width = '0%';
+                }
+            }
+        }
+        
+        function handleKeyUp(e) {
+            keysPressed[e.key] = false;
+            
+            // Player 1 controls
+            if (e.key === players.player1.keys.up) players.player1.keyState.up = false;
+            if (e.key === players.player1.keys.down) players.player1.keyState.down = false;
+            if (e.key === players.player1.keys.left) players.player1.keyState.left = false;
+            if (e.key === players.player1.keys.right) players.player1.keyState.right = false;
+            
+            // Player 2 controls
+            if (e.key === players.player2.keys.up) players.player2.keyState.up = false;
+            if (e.key === players.player2.keys.down) players.player2.keyState.down = false;
+            if (e.key === players.player2.keys.left) players.player2.keyState.left = false;
+            if (e.key === players.player2.keys.right) players.player2.keyState.right = false;
+            
+            // Release power up for player 1
+            if (e.key === players.player1.keys.kick && poweringUp && powerUpPlayer === players.player1) {
+                const powerUpTime = performance.now() - powerUpStart;
+                const powerPercent = Math.min(powerUpTime / powerUpMaxTime, 1);
+                
+                // Apply powerful kick
+                const dx = ballObj.x - players.player1.x;
+                const dy = ballObj.y - players.player1.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < players.player1.radius + ballObj.radius + 50) {
+                    const angle = Math.atan2(dy, dx);
+                    const power = 10 + powerPercent * 15;
+                    
+                    ballObj.vx = Math.cos(angle) * power;
+                    ballObj.vy = Math.sin(angle) * power;
+                    
+                    // Play stronger kick sound
+                    kickSound.currentTime = 0.2;
+                    kickSound.play();
+                }
+                
+                poweringUp = false;
+                powerMeter.style.display = 'none';
+            }
+            
+            // Release power up for player 2
+            if (e.key === players.player2.keys.kick && poweringUp && powerUpPlayer === players.player2) {
+                const powerUpTime = performance.now() - powerUpStart;
+                const powerPercent = Math.min(powerUpTime / powerUpMaxTime, 1);
+                
+                // Apply powerful kick
+                const dx = ballObj.x - players.player2.x;
+                const dy = ballObj.y - players.player2.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < players.player2.radius + ballObj.radius + 50) {
+                    const angle = Math.atan2(dy, dx);
+                    const power = 10 + powerPercent * 15;
+                    
+                    ballObj.vx = Math.cos(angle) * power;
+                    ballObj.vy = Math.sin(angle) * power;
+                    
+                    // Play stronger kick sound
+                    kickSound.currentTime = 0.2;
+                    kickSound.play();
+                }
+                
+                poweringUp = false;
+                powerMeter.style.display = 'none';
+            }
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', initGame);
+        howToPlayBtn.addEventListener('click', () => {
+            alert('HOW TO PLAY:\n\nPlayer 1 (Blue):\nWASD to move\nSPACE to kick/power shot\n\nPlayer 2 (Red):\nArrow keys to move\nENTER to kick/power shot\n\nHold the kick button to charge a powerful shot!\n\nScore more goals than your opponent in 2 minutes to win!');
+        });
+        restartBtn.addEventListener('click', initGame);
+        menuBtn.addEventListener('click', () => {
+            gameRunning = false;
+            clearInterval(timerInterval);
+            cancelAnimationFrame(gameLoop);
+            startScreen.style.display = 'flex';
+            gameOverScreen.style.display = 'none';
+            bgMusic.pause();
+        });
+        
+        document.addEventListener('keydown', handleKeyDown);
+        document.addEventListener('keyup', handleKeyUp);
+        
+        // Initial setup
+        updatePlayerElements();
+        updateBallElement();
+    </script>
+</body>
+</html>

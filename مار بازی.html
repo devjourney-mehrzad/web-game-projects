@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSnake - بازی مار سایبری</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background-color: #121212;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            border: 3px solid #00ffaa;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 170, 0.5);
+            overflow: hidden;
+        }
+
+        #game-canvas {
+            background-color: #0a0a0a;
+        }
+
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #score-display {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 20px;
+            color: #00ffaa;
+            text-shadow: 0 0 5px rgba(0, 255, 170, 0.7);
+        }
+
+        #level-display {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            color: #00ffaa;
+            text-shadow: 0 0 5px rgba(0, 255, 170, 0.7);
+        }
+
+        #powerup-display {
+            position: absolute;
+            top: 40px;
+            left: 10px;
+            font-size: 16px;
+            color: #ff00aa;
+            text-shadow: 0 0 5px rgba(255, 0, 170, 0.7);
+        }
+
+        #game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ff0055;
+            text-align: center;
+            display: none;
+            z-index: 20;
+            pointer-events: auto;
+        }
+
+        #game-over h2 {
+            color: #ff0055;
+            margin-top: 0;
+            font-size: 36px;
+        }
+
+        #final-score {
+            font-size: 24px;
+            color: #00ffaa;
+            margin: 15px 0;
+        }
+
+        #restart-btn {
+            background-color: #ff0055;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #restart-btn:hover {
+            background-color: #ff3377;
+            transform: scale(1.05);
+        }
+
+        #settings-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00aaff;
+            text-align: center;
+            z-index: 20;
+            pointer-events: auto;
+            width: 300px;
+        }
+
+        #settings-panel h2 {
+            color: #00aaff;
+            margin-top: 0;
+            font-size: 28px;
+        }
+
+        .setting-group {
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .setting-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00ffaa;
+        }
+
+        .setting-group select, .setting-group input {
+            width: 100%;
+            padding: 8px;
+            background-color: #222;
+            color: white;
+            border: 1px solid #00aaff;
+            border-radius: 5px;
+        }
+
+        #start-btn {
+            background-color: #00aaff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        #start-btn:hover {
+            background-color: #33bbff;
+            transform: scale(1.05);
+        }
+
+        #pause-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: 1px solid #00ffaa;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            z-index: 15;
+            pointer-events: auto;
+            display: none;
+        }
+
+        #pause-btn:hover {
+            background-color: rgba(0, 255, 170, 0.2);
+        }
+
+        #level-complete {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00ffaa;
+            text-align: center;
+            display: none;
+            z-index: 20;
+            pointer-events: auto;
+        }
+
+        #level-complete h2 {
+            color: #00ffaa;
+            margin-top: 0;
+            font-size: 36px;
+        }
+
+        #next-level-btn {
+            background-color: #00ffaa;
+            color: #003322;
+            border: none;
+            padding: 10px 20px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #next-level-btn:hover {
+            background-color: #33ffbb;
+            transform: scale(1.05);
+        }
+
+        .powerup-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin-right: 5px;
+            border-radius: 50%;
+        }
+
+        .wall-pass {
+            background-color: #ff00aa;
+            box-shadow: 0 0 5px #ff00aa;
+        }
+
+        .time-freeze {
+            background-color: #00aaff;
+            box-shadow: 0 0 5px #00aaff;
+        }
+
+        .speed-up {
+            background-color: #ffff00;
+            box-shadow: 0 0 5px #ffff00;
+        }
+
+        .speed-down {
+            background-color: #aa00ff;
+            box-shadow: 0 0 5px #aa00ff;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas" width="800" height="600"></canvas>
+        <div id="ui-overlay">
+            <div id="score-display">امتیاز: 0</div>
+            <div id="level-display">مرحله: 1</div>
+            <div id="powerup-display"></div>
+            <button id="pause-btn">توقف</button>
+        </div>
+        
+        <div id="game-over">
+            <h2>بازی تمام شد!</h2>
+            <div id="final-score">امتیاز نهایی: 0</div>
+            <button id="restart-btn">شروع مجدد</button>
+        </div>
+        
+        <div id="level-complete">
+            <h2>مرحله تکمیل شد!</h2>
+            <div id="level-score">امتیاز این مرحله: 0</div>
+            <button id="next-level-btn">مرحله بعدی</button>
+        </div>
+        
+        <div id="settings-panel">
+            <h2>CyberSnake</h2>
+            <div class="setting-group">
+                <label for="snake-color">رنگ مار:</label>
+                <select id="snake-color">
+                    <option value="#00ffaa">سبز سایبری</option>
+                    <option value="#ff0055">قرمز نئون</option>
+                    <option value="#00aaff">آبی الکتریکی</option>
+                    <option value="#ffff00">زرد درخشان</option>
+                    <option value="#aa00ff">بنفش پلاسمایی</option>
+                </select>
+            </div>
+            <div class="setting-group">
+                <label for="food-shape">شکل غذا:</label>
+                <select id="food-shape">
+                    <option value="circle">دایره</option>
+                    <option value="triangle">مثلث</option>
+                    <option value="square">مربع</option>
+                    <option value="pulse">پالس نوری</option>
+                </select>
+            </div>
+            <div class="setting-group">
+                <label for="food-color">رنگ غذا:</label>
+                <select id="food-color">
+                    <option value="#ff0055">قرمز نئون</option>
+                    <option value="#00ffaa">سبز سایبری</option>
+                    <option value="#ffff00">زرد درخشان</option>
+                    <option value="#00aaff">آبی الکتریکی</option>
+                    <option value="#aa00ff">بنفش پلاسمایی</option>
+                </select>
+            </div>
+            <div class="setting-group">
+                <label for="bg-theme">تم پس‌زمینه:</label>
+                <select id="bg-theme">
+                    <option value="dark">تاریک</option>
+                    <option value="neon">نئون</option>
+                    <option value="cyber">سایبری</option>
+                    <option value="retro">رترو پیکسلی</option>
+                </select>
+            </div>
+            <div class="setting-group">
+                <label for="difficulty">سختی:</label>
+                <select id="difficulty">
+                    <option value="easy">آسان</option>
+                    <option value="medium" selected>متوسط</option>
+                    <option value="hard">سخت</option>
+                    <option value="extreme">فوق‌العاده سخت</option>
+                </select>
+            </div>
+            <button id="start-btn">شروع بازی</button>
+        </div>
+    </div>
+
+    <audio id="eat-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3" preload="auto"></audio>
+    <audio id="crash-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-retro-game-over-213.mp3" preload="auto"></audio>
+    <audio id="powerup-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3" preload="auto"></audio>
+    <audio id="levelup-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" preload="auto"></audio>
+    <audio id="bg-music" loop src="https://assets.mixkit.co/music/preview/mixkit-game-show-suspense-waiting-668.mp3" preload="auto"></audio>
+
+    <script>
+        // بازی CyberSnake
+        document.addEventListener('DOMContentLoaded', () => {
+            // عناصر DOM
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+            const scoreDisplay = document.getElementById('score-display');
+            const levelDisplay = document.getElementById('level-display');
+            const powerupDisplay = document.getElementById('powerup-display');
+            const gameOverPanel = document.getElementById('game-over');
+            const finalScoreDisplay = document.getElementById('final-score');
+            const restartBtn = document.getElementById('restart-btn');
+            const settingsPanel = document.getElementById('settings-panel');
+            const startBtn = document.getElementById('start-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const levelCompletePanel = document.getElementById('level-complete');
+            const levelScoreDisplay = document.getElementById('level-score');
+            const nextLevelBtn = document.getElementById('next-level-btn');
+            
+            // عناصر صوتی
+            const eatSound = document.getElementById('eat-sound');
+            const crashSound = document.getElementById('crash-sound');
+            const powerupSound = document.getElementById('powerup-sound');
+            const levelupSound = document.getElementById('levelup-sound');
+            const bgMusic = document.getElementById('bg-music');
+            
+            // تنظیمات بازی
+            const settings = {
+                snakeColor: '#00ffaa',
+                foodShape: 'circle',
+                foodColor: '#ff0055',
+                bgTheme: 'dark',
+                difficulty: 'medium'
+            };
+            
+            // متغیرهای بازی
+            let snake = [];
+            let food = {};
+            let powerups = [];
+            let obstacles = [];
+            let enemies = [];
+            let movingFoods = [];
+            let direction = 'right';
+            let nextDirection = 'right';
+            let gameSpeed = 150;
+            let score = 0;
+            let level = 1;
+            let gameLoop;
+            let isPaused = false;
+            let isGameOver = false;
+            let gridSize = 20;
+            let powerupActive = null;
+            let powerupEndTime = 0;
+            let foodEatenInLevel = 0;
+            let foodsToNextLevel = 10;
+            let portalPairs = [];
+            
+            // بارگیری تنظیمات از localStorage
+            function loadSettings() {
+                const savedSettings = localStorage.getItem('cyberSnakeSettings');
+                if (savedSettings) {
+                    Object.assign(settings, JSON.parse(savedSettings));
+                    
+                    document.getElementById('snake-color').value = settings.snakeColor;
+                    document.getElementById('food-shape').value = settings.foodShape;
+                    document.getElementById('food-color').value = settings.foodColor;
+                    document.getElementById('bg-theme').value = settings.bgTheme;
+                    document.getElementById('difficulty').value = settings.difficulty;
+                }
+            }
+            
+            // ذخیره تنظیمات در localStorage
+            function saveSettings() {
+                settings.snakeColor = document.getElementById('snake-color').value;
+                settings.foodShape = document.getElementById('food-shape').value;
+                settings.foodColor = document.getElementById('food-color').value;
+                settings.bgTheme = document.getElementById('bg-theme').value;
+                settings.difficulty = document.getElementById('difficulty').value;
+                
+                localStorage.setItem('cyberSnakeSettings', JSON.stringify(settings));
+            }
+            
+            // تنظیم تم پس‌زمینه
+            function setBackgroundTheme() {
+                const container = document.getElementById('game-container');
+                
+                switch(settings.bgTheme) {
+                    case 'dark':
+                        container.style.borderColor = '#00ffaa';
+                        container.style.boxShadow = '0 0 20px rgba(0, 255, 170, 0.5)';
+                        canvas.style.backgroundColor = '#0a0a0a';
+                        break;
+                    case 'neon':
+                        container.style.borderColor = '#ff00aa';
+                        container.style.boxShadow = '0 0 20px rgba(255, 0, 170, 0.5)';
+                        canvas.style.backgroundColor = '#111';
+                        break;
+                    case 'cyber':
+                        container.style.borderColor = '#00aaff';
+                        container.style.boxShadow = '0 0 20px rgba(0, 170, 255, 0.5)';
+                        canvas.style.backgroundColor = '#0a0a1a';
+                        break;
+                    case 'retro':
+                        container.style.borderColor = '#ffff00';
+                        container.style.boxShadow = '0 0 20px rgba(255, 255, 0, 0.5)';
+                        canvas.style.backgroundColor = '#000';
+                        break;
+                }
+            }
+            
+            // تنظیم سختی بازی
+            function setDifficulty() {
+                switch(settings.difficulty) {
+                    case 'easy':
+                        gameSpeed = 200;
+                        foodsToNextLevel = 8;
+                        break;
+                    case 'medium':
+                        gameSpeed = 150;
+                        foodsToNextLevel = 10;
+                        break;
+                    case 'hard':
+                        gameSpeed = 100;
+                        foodsToNextLevel = 12;
+                        break;
+                    case 'extreme':
+                        gameSpeed = 70;
+                        foodsToNextLevel = 15;
+                        break;
+                }
+            }
+            
+            // مقداردهی اولیه بازی
+            function initGame() {
+                // پاک کردن آرایه‌ها
+                snake = [];
+                food = {};
+                powerups = [];
+                obstacles = [];
+                enemies = [];
+                movingFoods = [];
+                portalPairs = [];
+                
+                // تنظیم جهت اولیه
+                direction = 'right';
+                nextDirection = 'right';
+                
+                // تنظیم امتیاز و سطح
+                score = 0;
+                level = 1;
+                foodEatenInLevel = 0;
+                
+                // تنظیم سرعت بازی بر اساس سطح
+                setDifficulty();
+                
+                // ایجاد مار اولیه
+                const startX = Math.floor(canvas.width / 2 / gridSize) * gridSize;
+                const startY = Math.floor(canvas.height / 2 / gridSize) * gridSize;
+                
+                for (let i = 0; i < 5; i++) {
+                    snake.push({
+                        x: startX - i * gridSize,
+                        y: startY
+                    });
+                }
+                
+                // ایجاد اولین غذا
+                createFood();
+                
+                // ایجاد موانع بر اساس سطح
+                createObstacles();
+                
+                // به‌روزرسانی نمایشگرها
+                updateDisplays();
+                
+                // پنهان کردن پنل تنظیمات و نمایش بازی
+                settingsPanel.style.display = 'none';
+                gameOverPanel.style.display = 'none';
+                levelCompletePanel.style.display = 'none';
+                pauseBtn.style.display = 'block';
+                
+                // شروع موسیقی
+                bgMusic.volume = 0.3;
+                bgMusic.currentTime = 0;
+                bgMusic.play();
+                
+                // شروع بازی
+                isGameOver = false;
+                isPaused = false;
+                clearInterval(gameLoop);
+                gameLoop = setInterval(gameUpdate, gameSpeed);
+            }
+            
+            // به‌روزرسانی نمایشگرها
+            function updateDisplays() {
+                scoreDisplay.textContent = `امتیاز: ${score}`;
+                levelDisplay.textContent = `مرحله: ${level}`;
+                
+                // نمایش قدرت‌های فعال
+                if (powerupActive) {
+                    const remainingTime = Math.ceil((powerupEndTime - Date.now()) / 1000);
+                    let powerupText = '';
+                    
+                    switch(powerupActive.type) {
+                        case 'wall-pass':
+                            powerupText = `<span class="powerup-icon wall-pass"></span>عبور از دیوار (${remainingTime}ثانیه)`;
+                            break;
+                        case 'time-freeze':
+                            powerupText = `<span class="powerup-icon time-freeze"></span>توقف زمان (${remainingTime}ثانیه)`;
+                            break;
+                        case 'speed-up':
+                            powerupText = `<span class="powerup-icon speed-up"></span>سرعت بالا (${remainingTime}ثانیه)`;
+                            break;
+                        case 'speed-down':
+                            powerupText = `<span class="powerup-icon speed-down"></span>سرعت پایین (${remainingTime}ثانیه)`;
+                            break;
+                    }
+                    
+                    powerupDisplay.innerHTML = powerupText;
+                } else {
+                    powerupDisplay.textContent = '';
+                }
+            }
+            
+            // ایجاد غذا
+            function createFood() {
+                let foodX, foodY;
+                let validPosition = false;
+                
+                while (!validPosition) {
+                    foodX = Math.floor(Math.random() * (canvas.width / gridSize)) * gridSize;
+                    foodY = Math.floor(Math.random() * (canvas.height / gridSize)) * gridSize;
+                    
+                    // بررسی عدم تداخل با مار
+                    validPosition = true;
+                    for (let segment of snake) {
+                        if (segment.x === foodX && segment.y === foodY) {
+                            validPosition = false;
+                            break;
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با موانع
+                    if (validPosition) {
+                        for (let obstacle of obstacles) {
+                            if (obstacle.x === foodX && obstacle.y === foodY) {
+                                validPosition = false;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با دشمنان
+                    if (validPosition && level > 3) {
+                        for (let enemy of enemies) {
+                            if (enemy.x === foodX && enemy.y === foodY) {
+                                validPosition = false;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با غذاهای متحرک
+                    if (validPosition && level > 5) {
+                        for (let mFood of movingFoods) {
+                            if (mFood.x === foodX && mFood.y === foodY) {
+                                validPosition = false;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با قدرت‌ها
+                    if (validPosition && powerups.length > 0) {
+                        for (let powerup of powerups) {
+                            if (powerup.x === foodX && powerup.y === foodY) {
+                                validPosition = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                food = {
+                    x: foodX,
+                    y: foodY,
+                    isSpecial: Math.random() < 0.1, // 10% chance for special food
+                    moveDirection: Math.random() < 0.5 ? 'horizontal' : 'vertical', // برای غذاهای متحرک
+                    moveCounter: 0
+                };
+                
+                // در سطوح بالاتر، غذاهای متحرک اضافه می‌شوند
+                if (level > 5 && Math.random() < 0.3) {
+                    movingFoods.push({
+                        x: foodX,
+                        y: foodY,
+                        direction: Math.random() < 0.5 ? 'horizontal' : 'vertical',
+                        speed: Math.floor(Math.random() * 3) + 1,
+                        value: 20
+                    });
+                }
+            }
+            
+            // ایجاد موانع بر اساس سطح
+            function createObstacles() {
+                obstacles = [];
+                
+                // موانع ثابت برای همه سطوح
+                if (level >= 1) {
+                    // دیوارهای محیطی
+                    for (let x = 0; x < canvas.width; x += gridSize) {
+                        obstacles.push({x: x, y: 0, isElectric: true});
+                        obstacles.push({x: x, y: canvas.height - gridSize, isElectric: true});
+                    }
+                    
+                    for (let y = gridSize; y < canvas.height - gridSize; y += gridSize) {
+                        obstacles.push({x: 0, y: y, isElectric: true});
+                        obstacles.push({x: canvas.width - gridSize, y: y, isElectric: true});
+                    }
+                    
+                    // موانع تصادفی
+                    const numObstacles = Math.floor(Math.random() * 5) + 5 + level;
+                    
+                    for (let i = 0; i < numObstacles; i++) {
+                        let obstacleX, obstacleY;
+                        let validPosition = false;
+                        
+                        while (!validPosition) {
+                            obstacleX = Math.floor(Math.random() * (canvas.width / gridSize)) * gridSize;
+                            obstacleY = Math.floor(Math.random() * (canvas.height / gridSize)) * gridSize;
+                            
+                            // بررسی عدم تداخل با مار
+                            validPosition = true;
+                            for (let segment of snake) {
+                                if (segment.x === obstacleX && segment.y === obstacleY) {
+                                    validPosition = false;
+                                    break;
+                                }
+                            }
+                            
+                            // بررسی عدم تداخل با غذا
+                            if (validPosition && food.x === obstacleX && food.y === obstacleY) {
+                                validPosition = false;
+                            }
+                            
+                            // بررسی عدم تداخل با موانع دیگر
+                            if (validPosition) {
+                                for (let obstacle of obstacles) {
+                                    if (obstacle.x === obstacleX && obstacle.y === obstacleY) {
+                                        validPosition = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            
+                            // موانع نباید کاملاً نزدیک به مار باشند
+                            if (validPosition) {
+                                const head = snake[0];
+                                const distance = Math.sqrt(Math.pow(head.x - obstacleX, 2) + Math.pow(head.y - obstacleY, 2));
+                                if (distance < 5 * gridSize) {
+                                    validPosition = false;
+                                }
+                            }
+                        }
+                        
+                        obstacles.push({
+                            x: obstacleX,
+                            y: obstacleY,
+                            isElectric: Math.random() < 0.3
+                        });
+                    }
+                }
+                
+                // موانع متحرک از سطح 2 به بعد
+                if (level >= 2) {
+                    const numMovingObstacles = Math.min(level - 1, 5);
+                    
+                    for (let i = 0; i < numMovingObstacles; i++) {
+                        let obstacleX, obstacleY;
+                        let validPosition = false;
+                        
+                        while (!validPosition) {
+                            obstacleX = Math.floor(Math.random() * (canvas.width / gridSize)) * gridSize;
+                            obstacleY = Math.floor(Math.random() * (canvas.height / gridSize)) * gridSize;
+                            
+                            // بررسی عدم تداخل با مار
+                            validPosition = true;
+                            for (let segment of snake) {
+                                if (segment.x === obstacleX && segment.y === obstacleY) {
+                                    validPosition = false;
+                                    break;
+                                }
+                            }
+                            
+                            // بررسی عدم تداخل با غذا
+                            if (validPosition && food.x === obstacleX && food.y === obstacleY) {
+                                validPosition = false;
+                            }
+                            
+                            // بررسی عدم تداخل با موانع دیگر
+                            if (validPosition) {
+                                for (let obstacle of obstacles) {
+                                    if (obstacle.x === obstacleX && obstacle.y === obstacleY) {
+                                        validPosition = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            
+                            // بررسی عدم تداخل با دشمنان
+                            if (validPosition && enemies.length > 0) {
+                                for (let enemy of enemies) {
+                                    if (enemy.x === obstacleX && enemy.y === obstacleY) {
+                                        validPosition = false;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        
+                        obstacles.push({
+                            x: obstacleX,
+                            y: obstacleY,
+                            isMoving: true,
+                            direction: Math.random() < 0.5 ? 'horizontal' : 'vertical',
+                            speed: Math.floor(Math.random() * 2) + 1,
+                            isElectric: Math.random() < 0.5
+                        });
+                    }
+                }
+                
+                // دشمنان (مارهای دیگر) از سطح 3 به بعد
+                if (level >= 3) {
+                    const numEnemies = Math.min(Math.floor(level / 2), 3);
+                    
+                    for (let i = 0; i < numEnemies; i++) {
+                        let enemyX, enemyY;
+                        let validPosition = false;
+                        
+                        while (!validPosition) {
+                            enemyX = Math.floor(Math.random() * (canvas.width / gridSize)) * gridSize;
+                            enemyY = Math.floor(Math.random() * (canvas.height / gridSize)) * gridSize;
+                            
+                            // بررسی عدم تداخل با مار
+                            validPosition = true;
+                            const head = snake[0];
+                            const distance = Math.sqrt(Math.pow(head.x - enemyX, 2) + Math.pow(head.y - enemyY, 2));
+                            if (distance < 10 * gridSize) {
+                                validPosition = false;
+                                continue;
+                            }
+                            
+                            // بررسی عدم تداخل با غذا
+                            if (validPosition && food.x === enemyX && food.y === enemyY) {
+                                validPosition = false;
+                            }
+                            
+                            // بررسی عدم تداخل با موانع
+                            if (validPosition) {
+                                for (let obstacle of obstacles) {
+                                    if (obstacle.x === enemyX && obstacle.y === enemyY) {
+                                        validPosition = false;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        
+                        const enemyLength = Math.floor(Math.random() * 3) + 3;
+                        const enemySegments = [];
+                        
+                        // جهت اولیه دشمن
+                        const enemyDir = ['up', 'down', 'left', 'right'][Math.floor(Math.random() * 4)];
+                        
+                        for (let j = 0; j < enemyLength; j++) {
+                            let segmentX = enemyX;
+                            let segmentY = enemyY;
+                            
+                            switch(enemyDir) {
+                                case 'up':
+                                    segmentY += j * gridSize;
+                                    break;
+                                case 'down':
+                                    segmentY -= j * gridSize;
+                                    break;
+                                case 'left':
+                                    segmentX += j * gridSize;
+                                    break;
+                                case 'right':
+                                    segmentX -= j * gridSize;
+                                    break;
+                            }
+                            
+                            // اطمینان از قرارگیری در محدوده
+                            if (segmentX < 0) segmentX = 0;
+                            if (segmentX >= canvas.width) segmentX = canvas.width - gridSize;
+                            if (segmentY < 0) segmentY = 0;
+                            if (segmentY >= canvas.height) segmentY = canvas.height - gridSize;
+                            
+                            enemySegments.push({
+                                x: segmentX,
+                                y: segmentY
+                            });
+                        }
+                        
+                        enemies.push({
+                            segments: enemySegments,
+                            direction: enemyDir,
+                            nextDirection: enemyDir,
+                            speed: Math.floor(Math.random() * 2) + 1,
+                            moveCounter: 0,
+                            aiLevel: Math.min(Math.floor(level / 3), 3)
+                        });
+                    }
+                }
+                
+                // پورتال‌ها از سطح 4 به بعد
+                if (level >= 4) {
+                    const numPortals = Math.min(Math.floor(level / 2), 3);
+                    
+                    for (let i = 0; i < numPortals; i++) {
+                        // ایجاد جفت پورتال
+                        const portal1 = createValidPortal();
+                        const portal2 = createValidPortal();
+                        
+                        portalPairs.push({
+                            portal1: portal1,
+                            portal2: portal2,
+                            cooldown: 0
+                        });
+                    }
+                }
+                
+                // قدرت‌ها از سطح 2 به بعد
+                if (level >= 2 && Math.random() < 0.5) {
+                    createPowerup();
+                }
+            }
+            
+            // ایجاد پورتال در موقعیت معتبر
+            function createValidPortal() {
+                let portalX, portalY;
+                let validPosition = false;
+                
+                while (!validPosition) {
+                    portalX = Math.floor(Math.random() * (canvas.width / gridSize)) * gridSize;
+                    portalY = Math.floor(Math.random() * (canvas.height / gridSize)) * gridSize;
+                    
+                    // بررسی عدم تداخل با مار
+                    validPosition = true;
+                    for (let segment of snake) {
+                        if (segment.x === portalX && segment.y === portalY) {
+                            validPosition = false;
+                            break;
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با غذا
+                    if (validPosition && food.x === portalX && food.y === portalY) {
+                        validPosition = false;
+                    }
+                    
+                    // بررسی عدم تداخل با موانع
+                    if (validPosition) {
+                        for (let obstacle of obstacles) {
+                            if (obstacle.x === portalX && obstacle.y === portalY) {
+                                validPosition = false;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با دشمنان
+                    if (validPosition && enemies.length > 0) {
+                        for (let enemy of enemies) {
+                            for (let segment of enemy.segments) {
+                                if (segment.x === portalX && segment.y === portalY) {
+                                    validPosition = false;
+                                    break;
+                                }
+                            }
+                            if (!validPosition) break;
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با پورتال‌های دیگر
+                    if (validPosition && portalPairs.length > 0) {
+                        for (let pair of portalPairs) {
+                            if ((pair.portal1.x === portalX && pair.portal1.y === portalY) || 
+                                (pair.portal2.x === portalX && pair.portal2.y === portalY)) {
+                                validPosition = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                return {
+                    x: portalX,
+                    y: portalY,
+                    active: true
+                };
+            }
+            
+            // ایجاد قدرت ویژه
+            function createPowerup() {
+                let powerupX, powerupY;
+                let validPosition = false;
+                
+                while (!validPosition) {
+                    powerupX = Math.floor(Math.random() * (canvas.width / gridSize)) * gridSize;
+                    powerupY = Math.floor(Math.random() * (canvas.height / gridSize)) * gridSize;
+                    
+                    // بررسی عدم تداخل با مار
+                    validPosition = true;
+                    for (let segment of snake) {
+                        if (segment.x === powerupX && segment.y === powerupY) {
+                            validPosition = false;
+                            break;
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با غذا
+                    if (validPosition && food.x === powerupX && food.y === powerupY) {
+                        validPosition = false;
+                    }
+                    
+                    // بررسی عدم تداخل با موانع
+                    if (validPosition) {
+                        for (let obstacle of obstacles) {
+                            if (obstacle.x === powerupX && obstacle.y === powerupY) {
+                                validPosition = false;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با دشمنان
+                    if (validPosition && enemies.length > 0) {
+                        for (let enemy of enemies) {
+                            for (let segment of enemy.segments) {
+                                if (segment.x === powerupX && segment.y === powerupY) {
+                                    validPosition = false;
+                                    break;
+                                }
+                            }
+                            if (!validPosition) break;
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با قدرت‌های دیگر
+                    if (validPosition && powerups.length > 0) {
+                        for (let powerup of powerups) {
+                            if (powerup.x === powerupX && powerup.y === powerupY) {
+                                validPosition = false;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // بررسی عدم تداخل با پورتال‌ها
+                    if (validPosition && portalPairs.length > 0) {
+                        for (let pair of portalPairs) {
+                            if ((pair.portal1.x === powerupX && pair.portal1.y === powerupY) || 
+                                (pair.portal2.x === powerupX && pair.portal2.y === powerupY)) {
+                                validPosition = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                const powerupTypes = ['wall-pass', 'time-freeze', 'speed-up', 'speed-down'];
+                const randomType = powerupTypes[Math.floor(Math.random() * powerupTypes.length)];
+                
+                powerups.push({
+                    x: powerupX,
+                    y: powerupY,
+                    type: randomType,
+                    duration: 10 // ثانیه
+                });
+            }
+            
+            // به‌روزرسانی بازی
+            function gameUpdate() {
+                if (isPaused || isGameOver) return;
+                
+                // حرکت مار
+                moveSnake();
+                
+                // حرکت موانع متحرک
+                moveObstacles();
+                
+                // حرکت دشمنان
+                moveEnemies();
+                
+                // حرکت غذاهای متحرک
+                moveMovingFoods();
+                
+                // به‌روزرسانی پورتال‌ها
+                updatePortals();
+                
+                // بررسی برخورد با غذا
+                checkFoodCollision();
+                
+                // بررسی برخورد با قدرت‌ها
+                checkPowerupCollision();
+                
+                // بررسی برخورد با موانع
+                checkObstacleCollision();
+                
+                // بررسی برخورد با دشمنان
+                checkEnemyCollision();
+                
+                // بررسی برخورد با خود مار
+                checkSelfCollision();
+                
+                // بررسی فعال بودن قدرت‌ها
+                checkActivePowerups();
+                
+                // بررسی تکمیل مرحله
+                checkLevelComplete();
+                
+                // رسم بازی
+                drawGame();
+                
+                // به‌روزرسانی نمایشگرها
+                updateDisplays();
+            }
+            
+            // حرکت مار
+            function moveSnake() {
+                // به‌روزرسانی جهت
+                direction = nextDirection;
+                
+                // محاسبه موقعیت جدید سر مار
+                const head = {x: snake[0].x, y: snake[0].y};
+                
+                switch(direction) {
+                    case 'up':
+                        head.y -= gridSize;
+                        break;
+                    case 'down':
+                        head.y += gridSize;
+                        break;
+                    case 'left':
+                        head.x -= gridSize;
+                        break;
+                    case 'right':
+                        head.x += gridSize;
+                        break;
+                }
+                
+                // بررسی عبور از دیوار (اگر قدرت فعال باشد)
+                if (powerupActive && powerupActive.type === 'wall-pass') {
+                    if (head.x < 0) head.x = canvas.width - gridSize;
+                    if (head.x >= canvas.width) head.x = 0;
+                    if (head.y < 0) head.y = canvas.height - gridSize;
+                    if (head.y >= canvas.height) head.y = 0;
+                }
+                
+                // اضافه کردن سر جدید
+                snake.unshift(head);
+                
+                // حذف دم (مگر اینکه غذا خورده باشد)
+                if (!food.isSpecial) {
+                    snake.pop();
+                } else {
+                    // اگر غذا ویژه بود، فقط در هر حرکت دوم دم حذف شود
+                    if (snake.length % 2 === 0) {
+                        snake.pop();
+                    }
+                }
+            }
+            
+            // حرکت موانع متحرک
+            function moveObstacles() {
+                for (let obstacle of obstacles) {
+                    if (obstacle.isMoving) {
+                        obstacle.moveCounter++;
+                        
+                        if (obstacle.moveCounter >= 10 / obstacle.speed) {
+                            obstacle.moveCounter = 0;
+                            
+                            // تغییر جهت اگر به دیوار برخورد کند
+                            if (obstacle.direction === 'horizontal') {
+                                if (obstacle.x + gridSize >= canvas.width || 
+                                    obstacle.x - gridSize < 0 ||
+                                    isObstacleAt(obstacle.x + (obstacle.speed * gridSize), obstacle.y) ||
+                                    isObstacleAt(obstacle.x - (obstacle.speed * gridSize), obstacle.y)) {
+                                    obstacle.direction = 'vertical';
+                                } else {
+                                    obstacle.x += (Math.random() < 0.5 ? obstacle.speed : -obstacle.speed) * gridSize;
+                                }
+                            } else {
+                                if (obstacle.y + gridSize >= canvas.height || 
+                                    obstacle.y - gridSize < 0 ||
+                                    isObstacleAt(obstacle.x, obstacle.y + (obstacle.speed * gridSize)) ||
+                                    isObstacleAt(obstacle.x, obstacle.y - (obstacle.speed * gridSize))) {
+                                    obstacle.direction = 'horizontal';
+                                } else {
+                                    obstacle.y += (Math.random() < 0.5 ? obstacle.speed : -obstacle.speed) * gridSize;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // بررسی وجود مانع در موقعیت مشخص
+            function isObstacleAt(x, y) {
+                for (let obs of obstacles) {
+                    if (obs !== this && obs.x === x && obs.y === y) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            // حرکت دشمنان
+            function moveEnemies() {
+                for (let enemy of enemies) {
+                    enemy.moveCounter++;
+                    
+                    if (enemy.moveCounter >= 10 / enemy.speed) {
+                        enemy.moveCounter = 0;
+                        
+                        // هوش مصنوعی دشمن
+                        if (Math.random() < enemy.aiLevel * 0.1) {
+                            // تصمیم‌گیری هوشمندانه
+                            const head = enemy.segments[0];
+                            const playerHead = snake[0];
+                            
+                            // اگر نزدیک به بازیکن است، دنبال کند
+                            const distance = Math.sqrt(Math.pow(head.x - playerHead.x, 2) + Math.pow(head.y - playerHead.y, 2));
+                            
+                            if (distance < 15 * gridSize) {
+                                const dx = playerHead.x - head.x;
+                                const dy = playerHead.y - head.y;
+                                
+                                if (Math.abs(dx) > Math.abs(dy)) {
+                                    enemy.nextDirection = dx > 0 ? 'right' : 'left';
+                                } else {
+                                    enemy.nextDirection = dy > 0 ? 'down' : 'up';
+                                }
+                            } else {
+                                // حرکت تصادفی
+                                const directions = ['up', 'down', 'left', 'right'];
+                                enemy.nextDirection = directions[Math.floor(Math.random() * directions.length)];
+                            }
+                            
+                            // جلوگیری از حرکت معکوس (مگر در شرایط خاص)
+                            if ((enemy.direction === 'up' && enemy.nextDirection === 'down') ||
+                                (enemy.direction === 'down' && enemy.nextDirection === 'up') ||
+                                (enemy.direction === 'left' && enemy.nextDirection === 'right') ||
+                                (enemy.direction === 'right' && enemy.nextDirection === 'left')) {
+                                if (Math.random() > 0.3) {
+                                    enemy.nextDirection = enemy.direction;
+                                }
+                            }
+                        } else {
+                            // حرکت تصادفی
+                            const directions = ['up', 'down', 'left', 'right'];
+                            enemy.nextDirection = directions[Math.floor(Math.random() * directions.length)];
+                        }
+                        
+                        // اعمال حرکت
+                        enemy.direction = enemy.nextDirection;
+                        
+                        const head = {x: enemy.segments[0].x, y: enemy.segments[0].y};
+                        
+                        switch(enemy.direction) {
+                            case 'up':
+                                head.y -= gridSize;
+                                break;
+                            case 'down':
+                                head.y += gridSize;
+                                break;
+                            case 'left':
+                                head.x -= gridSize;
+                                break;
+                            case 'right':
+                                head.x += gridSize;
+                                break;
+                        }
+                        
+                        // بررسی برخورد با دیوار
+                        if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height) {
+                            // تغییر جهت
+                            const directions = ['up', 'down', 'left', 'right'];
+                            enemy.direction = directions[Math.floor(Math.random() * directions.length)];
+                            continue;
+                        }
+                        
+                        // بررسی برخورد با موانع
+                        let collided = false;
+                        for (let obstacle of obstacles) {
+                            if (obstacle.x === head.x && obstacle.y === head.y) {
+                                collided = true;
+                                break;
+                            }
+                        }
+                        
+                        if (collided) {
+                            // تغییر جهت
+                            const directions = ['up', 'down', 'left', 'right'];
+                            enemy.direction = directions[Math.floor(Math.random() * directions.length)];
+                            continue;
+                        }
+                        
+                        // بررسی برخورد با دشمنان دیگر
+                        for (let otherEnemy of enemies) {
+                            if (otherEnemy !== enemy) {
+                                for (let segment of otherEnemy.segments) {
+                                    if (segment.x === head.x && segment.y === head.y) {
+                                        collided = true;
+                                        break;
+                                    }
+                                }
+                                if (collided) break;
+                            }
+                        }
+                        
+                        if (collided) {
+                            // تغییر جهت
+                            const directions = ['up', 'down', 'left', 'right'];
+                            enemy.direction = directions[Math.floor(Math.random() * directions.length)];
+                            continue;
+                        }
+                        
+                        // حرکت دشمن
+                        enemy.segments.unshift(head);
+                        enemy.segments.pop();
+                    }
+                }
+            }
+            
+            // حرکت غذاهای متحرک
+            function moveMovingFoods() {
+                for (let i = movingFoods.length - 1; i >= 0; i--) {
+                    const mFood = movingFoods[i];
+                    
+                    if (mFood.direction === 'horizontal') {
+                        mFood.x += mFood.speed * gridSize;
+                        
+                        // تغییر جهت در صورت برخورد با دیوار
+                        if (mFood.x < 0 || mFood.x >= canvas.width) {
+                            mFood.speed *= -1;
+                            mFood.x += mFood.speed * gridSize;
+                        }
+                    } else {
+                        mFood.y += mFood.speed * gridSize;
+                        
+                        // تغییر جهت در صورت برخورد با دیوار
+                        if (mFood.y < 0 || mFood.y >= canvas.height) {
+                            mFood.speed *= -1;
+                            mFood.y += mFood.speed * gridSize;
+                        }
+                    }
+                    
+                    // بررسی برخورد با موانع
+                    let collided = false;
+                    for (let obstacle of obstacles) {
+                        if (obstacle.x === mFood.x && obstacle.y === mFood.y) {
+                            collided = true;
+                            break;
+                        }
+                    }
+                    
+                    if (collided) {
+                        mFood.direction = mFood.direction === 'horizontal' ? 'vertical' : 'horizontal';
+                        mFood.speed *= -1;
+                        
+                        if (mFood.direction === 'horizontal') {
+                            mFood.x += mFood.speed * gridSize;
+                        } else {
+                            mFood.y += mFood.speed * gridSize;
+                        }
+                    }
+                }
+            }
+            
+            // به‌روزرسانی پورتال‌ها
+            function updatePortals() {
+                for (let pair of portalPairs) {
+                    if (pair.cooldown > 0) {
+                        pair.cooldown--;
+                    }
+                }
+            }
+            
+            // بررسی برخورد با غذا
+            function checkFoodCollision() {
+                const head = snake[0];
+                
+                // بررسی برخورد با غذاهای معمولی
+                if (head.x === food.x && head.y === food.y) {
+                    // افزایش امتیاز
+                    score += food.isSpecial ? 50 : 10;
+                    foodEatenInLevel++;
+                    
+                    // پخش صدای خوردن غذا
+                    eatSound.currentTime = 0;
+                    eatSound.play();
+                    
+                    // ایجاد غذا جدید
+                    createFood();
+                    
+                    // شانس ایجاد قدرت ویژه
+                    if (level >= 2 && Math.random() < 0.2) {
+                        createPowerup();
+                    }
+                    
+                    return;
+                }
+                
+                // بررسی برخورد با غذاهای متحرک
+                for (let i = movingFoods.length - 1; i >= 0; i--) {
+                    const mFood = movingFoods[i];
+                    
+                    if (head.x === mFood.x && head.y === mFood.y) {
+                        // افزایش امتیاز
+                        score += mFood.value;
+                        foodEatenInLevel++;
+                        
+                        // پخش صدای خوردن غذا
+                        eatSound.currentTime = 0;
+                        eatSound.play();
+                        
+                        // حذف غذا متحرک
+                        movingFoods.splice(i, 1);
+                        
+                        return;
+                    }
+                }
+            }
+            
+            // بررسی برخورد با قدرت‌ها
+            function checkPowerupCollision() {
+                const head = snake[0];
+                
+                for (let i = powerups.length - 1; i >= 0; i--) {
+                    const powerup = powerups[i];
+                    
+                    if (head.x === powerup.x && head.y === powerup.y) {
+                        // فعال کردن قدرت
+                        powerupActive = {
+                            type: powerup.type,
+                            endTime: Date.now() + powerup.duration * 1000
+                        };
+                        powerupEndTime = powerupActive.endTime;
+                        
+                        // پخش صدای قدرت
+                        powerupSound.currentTime = 0;
+                        powerupSound.play();
+                        
+                        // حذف قدرت از لیست
+                        powerups.splice(i, 1);
+                        
+                        // اعمال اثر قدرت
+                        applyPowerupEffect(powerupActive.type);
+                        
+                        break;
+                    }
+                }
+            }
+            
+            // اعمال اثر قدرت
+            function applyPowerupEffect(type) {
+                switch(type) {
+                    case 'wall-pass':
+                        // امکان عبور از دیوارها برای مدت محدود
+                        break;
+                    case 'time-freeze':
+                        // توقف حرکت دشمنان و موانع متحرک برای مدت محدود
+                        break;
+                    case 'speed-up':
+                        // افزایش سرعت مار
+                        clearInterval(gameLoop);
+                        gameLoop = setInterval(gameUpdate, gameSpeed / 2);
+                        break;
+                    case 'speed-down':
+                        // کاهش سرعت مار
+                        clearInterval(gameLoop);
+                        gameLoop = setInterval(gameUpdate, gameSpeed * 2);
+                        break;
+                }
+            }
+            
+            // غیرفعال کردن اثر قدرت
+            function deactivatePowerup() {
+                if (powerupActive) {
+                    switch(powerupActive.type) {
+                        case 'speed-up':
+                        case 'speed-down':
+                            // بازگشت به سرعت عادی
+                            clearInterval(gameLoop);
+                            gameLoop = setInterval(gameUpdate, gameSpeed);
+                            break;
+                    }
+                    
+                    powerupActive = null;
+                    powerupEndTime = 0;
+                }
+            }
+            
+            // بررسی فعال بودن قدرت‌ها
+            function checkActivePowerups() {
+                if (powerupActive && Date.now() >= powerupEndTime) {
+                    deactivatePowerup();
+                }
+            }
+            
+            // بررسی برخورد با موانع
+            function checkObstacleCollision() {
+                const head = snake[0];
+                
+                // بررسی برخورد با دیوارها (مگر اینکه قدرت عبور از دیوار فعال باشد)
+                if (!powerupActive || powerupActive.type !== 'wall-pass') {
+                    if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height) {
+                        gameOver();
+                        return;
+                    }
+                }
+                
+                // بررسی برخورد با موانع
+                for (let obstacle of obstacles) {
+                    if (head.x === obstacle.x && head.y === obstacle.y) {
+                        // اگر قدرت عبور از دیوار فعال باشد، از موانع غیرالکتریکی می‌توان عبور کرد
+                        if (powerupActive && powerupActive.type === 'wall-pass' && !obstacle.isElectric) {
+                            continue;
+                        }
+                        
+                        gameOver();
+                        return;
+                    }
+                }
+                
+                // بررسی برخورد با پورتال‌ها
+                for (let pair of portalPairs) {
+                    if (pair.cooldown <= 0) {
+                        if (head.x === pair.portal1.x && head.y === pair.portal1.y) {
+                            // انتقال به پورتال دوم
+                            snake[0].x = pair.portal2.x;
+                            snake[0].y = pair.portal2.y;
+                            pair.cooldown = 30; // تاخیر قبل از استفاده مجدد
+                            return;
+                        } else if (head.x === pair.portal2.x && head.y === pair.portal2.y) {
+                            // انتقال به پورتال اول
+                            snake[0].x = pair.portal1.x;
+                            snake[0].y = pair.portal1.y;
+                            pair.cooldown = 30; // تاخیر قبل از استفاده مجدد
+                            return;
+                        }
+                    }
+                }
+            }
+            
+            // بررسی برخورد با دشمنان
+            function checkEnemyCollision() {
+                const head = snake[0];
+                
+                for (let enemy of enemies) {
+                    for (let segment of enemy.segments) {
+                        if (head.x === segment.x && head.y === segment.y) {
+                            gameOver();
+                            return;
+                        }
+                    }
+                }
+            }
+            
+            // بررسی برخورد با خود مار
+            function checkSelfCollision() {
+                const head = snake[0];
+                
+                // شروع از ایندکس 1 برای جلوگیری از برخورد با سر
+                for (let i = 1; i < snake.length; i++) {
+                    if (head.x === snake[i].x && head.y === snake[i].y) {
+                        gameOver();
+                        return;
+                    }
+                }
+            }
+            
+            // بررسی تکمیل مرحله
+            function checkLevelComplete() {
+                if (foodEatenInLevel >= foodsToNextLevel) {
+                    levelComplete();
+                }
+            }
+            
+            // رسم بازی
+            function drawGame() {
+                // پاک کردن صفحه
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // رسم پس‌زمینه بر اساس تم
+                drawBackground();
+                
+                // رسم موانع
+                drawObstacles();
+                
+                // رسم پورتال‌ها
+                drawPortals();
+                
+                // رسم قدرت‌ها
+                drawPowerups();
+                
+                // رسم غذا
+                drawFood();
+                
+                // رسم غذاهای متحرک
+                drawMovingFoods();
+                
+                // رسم دشمنان
+                drawEnemies();
+                
+                // رسم مار
+                drawSnake();
+                
+                // رسم سر مار با جزئیات بیشتر
+                drawSnakeHead();
+            }
+            
+            // رسم پس‌زمینه
+            function drawBackground() {
+                // پس‌زمینه اصلی
+                switch(settings.bgTheme) {
+                    case 'dark':
+                        ctx.fillStyle = '#0a0a0a';
+                        break;
+                    case 'neon':
+                        ctx.fillStyle = '#111';
+                        break;
+                    case 'cyber':
+                        ctx.fillStyle = '#0a0a1a';
+                        break;
+                    case 'retro':
+                        ctx.fillStyle = '#000';
+                        break;
+                }
+                
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // شبکه بندی برای تم سایبری
+                if (settings.bgTheme === 'cyber') {
+                    ctx.strokeStyle = 'rgba(0, 170, 255, 0.1)';
+                    ctx.lineWidth = 1;
+                    
+                    for (let x = 0; x < canvas.width; x += gridSize) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, 0);
+                        ctx.lineTo(x, canvas.height);
+                        ctx.stroke();
+                    }
+                    
+                    for (let y = 0; y < canvas.height; y += gridSize) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(canvas.width, y);
+                        ctx.stroke();
+                    }
+                }
+                
+                // افکت پیکسلی برای تم رترو
+                if (settings.bgTheme === 'retro') {
+                    ctx.fillStyle = '#111';
+                    
+                    for (let x = 0; x < canvas.width; x += gridSize / 2) {
+                        for (let y = 0; y < canvas.height; y += gridSize / 2) {
+                            if (Math.random() < 0.1) {
+                                ctx.fillRect(x, y, 1, 1);
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // رسم موانع
+            function drawObstacles() {
+                for (let obstacle of obstacles) {
+                    if (obstacle.isElectric) {
+                        // موانع الکتریکی
+                        ctx.fillStyle = obstacle.isMoving ? '#ff0055' : '#00aaff';
+                        
+                        // افکت نئون
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = obstacle.isMoving ? '#ff0055' : '#00aaff';
+                        
+                        ctx.fillRect(obstacle.x, obstacle.y, gridSize, gridSize);
+                        
+                        // خطوط الکتریکی
+                        ctx.strokeStyle = '#ffff00';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        
+                        for (let i = 0; i < 5; i++) {
+                            const startX = obstacle.x + Math.random() * gridSize;
+                            const startY = obstacle.y + Math.random() * gridSize;
+                            const endX = obstacle.x + Math.random() * gridSize;
+                            const endY = obstacle.y + Math.random() * gridSize;
+                            
+                            ctx.moveTo(startX, startY);
+                            ctx.lineTo(endX, endY);
+                        }
+                        
+                        ctx.stroke();
+                        
+                        ctx.shadowBlur = 0;
+                    } else {
+                        // موانع معمولی
+                        ctx.fillStyle = '#333';
+                        ctx.fillRect(obstacle.x, obstacle.y, gridSize, gridSize);
+                        
+                        // بافت مانع
+                        ctx.strokeStyle = '#555';
+                        ctx.lineWidth = 1;
+                        
+                        for (let i = 0; i < gridSize; i += 4) {
+                            ctx.beginPath();
+                            ctx.moveTo(obstacle.x + i, obstacle.y);
+                            ctx.lineTo(obstacle.x + i, obstacle.y + gridSize);
+                            ctx.stroke();
+                            
+                            ctx.beginPath();
+                            ctx.moveTo(obstacle.x, obstacle.y + i);
+                            ctx.lineTo(obstacle.x + gridSize, obstacle.y + i);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+            
+            // رسم پورتال‌ها
+            function drawPortals() {
+                for (let pair of portalPairs) {
+                    // پورتال اول
+                    drawPortal(pair.portal1.x, pair.portal1.y, pair.cooldown > 0);
+                    
+                    // پورتال دوم
+                    drawPortal(pair.portal2.x, pair.portal2.y, pair.cooldown > 0);
+                }
+            }
+            
+            // رسم یک پورتال
+            function drawPortal(x, y, isCooldown) {
+                // حلقه بیرونی
+                ctx.beginPath();
+                ctx.arc(x + gridSize/2, y + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2);
+                ctx.strokeStyle = isCooldown ? '#555' : '#aa00ff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                // حلقه درونی
+                ctx.beginPath();
+                ctx.arc(x + gridSize/2, y + gridSize/2, gridSize/3, 0, Math.PI * 2);
+                ctx.strokeStyle = isCooldown ? '#333' : '#ff00aa';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // افکت نئون
+                if (!isCooldown) {
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#aa00ff';
+                    ctx.beginPath();
+                    ctx.arc(x + gridSize/2, y + gridSize/2, gridSize/4, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(170, 0, 255, 0.3)';
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+                
+                // چرخش برای ایجاد افکت
+                if (!isCooldown) {
+                    ctx.save();
+                    ctx.translate(x + gridSize/2, y + gridSize/2);
+                    ctx.rotate(Date.now() / 200);
+                    
+                    for (let i = 0; i < 4; i++) {
+                        ctx.rotate(Math.PI / 2);
+                        ctx.beginPath();
+                        ctx.moveTo(gridSize/4, 0);
+                        ctx.lineTo(gridSize/2 - 2, 0);
+                        ctx.strokeStyle = '#00ffaa';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+                    
+                    ctx.restore();
+                }
+            }
+            
+            // رسم قدرت‌ها
+            function drawPowerups() {
+                for (let powerup of powerups) {
+                    ctx.save();
+                    ctx.translate(powerup.x + gridSize/2, powerup.y + gridSize/2);
+                    
+                    // افکت چرخش
+                    ctx.rotate(Date.now() / 500);
+                    
+                    // شکل قدرت بر اساس نوع آن
+                    switch(powerup.type) {
+                        case 'wall-pass':
+                            // قدرت عبور از دیوار (قرمز)
+                            ctx.fillStyle = '#ff00aa';
+                            ctx.shadowBlur = 10;
+                            ctx.shadowColor = '#ff00aa';
+                            
+                            // شکل الماس
+                            ctx.beginPath();
+                            ctx.moveTo(0, -gridSize/3);
+                            ctx.lineTo(gridSize/3, 0);
+                            ctx.lineTo(0, gridSize/3);
+                            ctx.lineTo(-gridSize/3, 0);
+                            ctx.closePath();
+                            ctx.fill();
+                            break;
+                            
+                        case 'time-freeze':
+                            // قدرت توقف زمان (آبی)
+                            ctx.fillStyle = '#00aaff';
+                            ctx.shadowBlur = 10;
+                            ctx.shadowColor = '#00aaff';
+                            
+                            // شکل ساعت
+                            ctx.beginPath();
+                            ctx.arc(0, 0, gridSize/3, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            ctx.fillStyle = '#0a0a1a';
+                            ctx.beginPath();
+                            ctx.arc(0, 0, gridSize/4, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            // عقربه‌ها
+                            ctx.strokeStyle = '#00aaff';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(0, 0);
+                            ctx.lineTo(0, -gridSize/4);
+                            ctx.stroke();
+                            
+                            ctx.beginPath();
+                            ctx.moveTo(0, 0);
+                            ctx.lineTo(gridSize/6, 0);
+                            ctx.stroke();
+                            break;
+                            
+                        case 'speed-up':
+                            // قدرت سرعت بالا (زرد)
+                            ctx.fillStyle = '#ffff00';
+                            ctx.shadowBlur = 10;
+                            ctx.shadowColor = '#ffff00';
+                            
+                            // شکل فلش
+                            ctx.beginPath();
+                            ctx.moveTo(-gridSize/3, -gridSize/4);
+                            ctx.lineTo(gridSize/3, 0);
+                            ctx.lineTo(-gridSize/3, gridSize/4);
+                            ctx.closePath();
+                            ctx.fill();
+                            break;
+                            
+                        case 'speed-down':
+                            // قدرت سرعت پایین (بنفش)
+                            ctx.fillStyle = '#aa00ff';
+                            ctx.shadowBlur = 10;
+                            ctx.shadowColor = '#aa00ff';
+                            
+                            // شکل ترمز
+                            ctx.beginPath();
+                            ctx.arc(0, 0, gridSize/3, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            ctx.fillStyle = '#0a0a1a';
+                            ctx.beginPath();
+                            ctx.arc(0, 0, gridSize/4, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            ctx.fillStyle = '#aa00ff';
+                            ctx.fillRect(-gridSize/6, -gridSize/8, gridSize/3, gridSize/4);
+                            break;
+                    }
+                    
+                    ctx.shadowBlur = 0;
+                    ctx.restore();
+                }
+            }
+            
+            // رسم غذا
+            function drawFood() {
+                if (food.isSpecial) {
+                    // غذاهای ویژه (درخشان)
+                    ctx.fillStyle = settings.foodColor;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = settings.foodColor;
+                    
+                    // افکت پالس
+                    const pulseSize = (Math.sin(Date.now() / 200) * 0.2 + 1) * gridSize/2;
+                    
+                    switch(settings.foodShape) {
+                        case 'circle':
+                            ctx.beginPath();
+                            ctx.arc(food.x + gridSize/2, food.y + gridSize/2, pulseSize, 0, Math.PI * 2);
+                            ctx.fill();
+                            break;
+                        case 'triangle':
+                            ctx.beginPath();
+                            ctx.moveTo(food.x + gridSize/2, food.y + gridSize/2 - pulseSize);
+                            ctx.lineTo(food.x + gridSize/2 + pulseSize, food.y + gridSize/2 + pulseSize);
+                            ctx.lineTo(food.x + gridSize/2 - pulseSize, food.y + gridSize/2 + pulseSize);
+                            ctx.closePath();
+                            ctx.fill();
+                            break;
+                        case 'square':
+                            ctx.fillRect(
+                                food.x + gridSize/2 - pulseSize, 
+                                food.y + gridSize/2 - pulseSize, 
+                                pulseSize * 2, 
+                                pulseSize * 2
+                            );
+                            break;
+                        case 'pulse':
+                            // افکت پالس چندلایه
+                            for (let i = 3; i >= 1; i--) {
+                                const alpha = 0.2 * i;
+                                const size = pulseSize * 0.3 * i;
+                                
+                                ctx.fillStyle = `${settings.foodColor}${Math.floor(alpha * 255).toString(16).padStart(2, '0')}`;
+                                ctx.beginPath();
+                                ctx.arc(food.x + gridSize/2, food.y + gridSize/2, size, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                            break;
+                    }
+                    
+                    ctx.shadowBlur = 0;
+                } else {
+                    // غذاهای معمولی
+                    ctx.fillStyle = settings.foodColor;
+                    
+                    switch(settings.foodShape) {
+                        case 'circle':
+                            ctx.beginPath();
+                            ctx.arc(food.x + gridSize/2, food.y + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2);
+                            ctx.fill();
+                            break;
+                        case 'triangle':
+                            ctx.beginPath();
+                            ctx.moveTo(food.x + gridSize/2, food.y + 2);
+                            ctx.lineTo(food.x + gridSize - 2, food.y + gridSize - 2);
+                            ctx.lineTo(food.x + 2, food.y + gridSize - 2);
+                            ctx.closePath();
+                            ctx.fill();
+                            break;
+                        case 'square':
+                            ctx.fillRect(food.x + 2, food.y + 2, gridSize - 4, gridSize - 4);
+                            break;
+                        case 'pulse':
+                            ctx.fillStyle = settings.foodColor;
+                            ctx.beginPath();
+                            ctx.arc(food.x + gridSize/2, food.y + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(
+                                food.x + gridSize/2 + Math.sin(Date.now()/200) * 3, 
+                                food.y + gridSize/2 + Math.cos(Date.now()/200) * 3, 
+                                2, 
+                                0, 
+                                Math.PI * 2
+                            );
+                            ctx.fill();
+                            break;
+                    }
+                }
+            }
+            
+            // رسم غذاهای متحرک
+            function drawMovingFoods() {
+                for (let mFood of movingFoods) {
+                    ctx.fillStyle = '#ffff00';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#ffff00';
+                    
+                    // شکل ستاره
+                    ctx.beginPath();
+                    ctx.moveTo(mFood.x + gridSize/2, mFood.y);
+                    ctx.lineTo(mFood.x + gridSize/3, mFood.y + gridSize);
+                    ctx.lineTo(mFood.x + gridSize, mFood.y + gridSize/3);
+                    ctx.lineTo(mFood.x, mFood.y + gridSize/3);
+                    ctx.lineTo(mFood.x + gridSize*2/3, mFood.y + gridSize);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.shadowBlur = 0;
+                    
+                    // نمایش مقدار امتیاز
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(mFood.value, mFood.x + gridSize/2, mFood.y + gridSize/2);
+                }
+            }
+            
+            // رسم دشمنان
+            function drawEnemies() {
+                for (let enemy of enemies) {
+                    for (let i = 0; i < enemy.segments.length; i++) {
+                        const segment = enemy.segments[i];
+                        
+                        // رنگ بدن دشمن
+                        ctx.fillStyle = i === 0 ? '#ff0055' : '#ff3377';
+                        
+                        // رسم بخش‌های بدن
+                        ctx.beginPath();
+                        ctx.roundRect(segment.x, segment.y, gridSize, gridSize, 3);
+                        ctx.fill();
+                        
+                        // افکت نئون برای سر دشمن
+                        if (i === 0) {
+                            ctx.shadowBlur = 10;
+                            ctx.shadowColor = '#ff0055';
+                            ctx.fill();
+                            ctx.shadowBlur = 0;
+                            
+                            // چشم‌های دشمن
+                            ctx.fillStyle = '#ffffff';
+                            
+                            // محاسبه موقعیت چشم‌ها بر اساس جهت دشمن
+                            let eye1X, eye1Y, eye2X, eye2Y;
+                            
+                            switch(enemy.direction) {
+                                case 'up':
+                                    eye1X = segment.x + gridSize/3;
+                                    eye1Y = segment.y + gridSize/3;
+                                    eye2X = segment.x + gridSize*2/3;
+                                    eye2Y = segment.y + gridSize/3;
+                                    break;
+                                case 'down':
+                                    eye1X = segment.x + gridSize/3;
+                                    eye1Y = segment.y + gridSize*2/3;
+                                    eye2X = segment.x + gridSize*2/3;
+                                    eye2Y = segment.y + gridSize*2/3;
+                                    break;
+                                case 'left':
+                                    eye1X = segment.x + gridSize/3;
+                                    eye1Y = segment.y + gridSize/3;
+                                    eye2X = segment.x + gridSize/3;
+                                    eye2Y = segment.y + gridSize*2/3;
+                                    break;
+                                case 'right':
+                                    eye1X = segment.x + gridSize*2/3;
+                                    eye1Y = segment.y + gridSize/3;
+                                    eye2X = segment.x + gridSize*2/3;
+                                    eye2Y = segment.y + gridSize*2/3;
+                                    break;
+                            }
+                            
+                            ctx.beginPath();
+                            ctx.arc(eye1X, eye1Y, 2, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            ctx.beginPath();
+                            ctx.arc(eye2X, eye2Y, 2, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+            }
+            
+            // رسم مار
+            function drawSnake() {
+                for (let i = 0; i < snake.length; i++) {
+                    const segment = snake[i];
+                    
+                    // رنگ بدن مار
+                    ctx.fillStyle = settings.snakeColor;
+                    
+                    // رسم بخش‌های بدن
+                    ctx.beginPath();
+                    ctx.roundRect(segment.x, segment.y, gridSize, gridSize, 3);
+                    ctx.fill();
+                    
+                    // افکت نئون برای سر مار
+                    if (i === 0) {
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = settings.snakeColor;
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                    
+                    // خطوط بدن برای بخش‌های غیرسر
+                    if (i > 0) {
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        
+                        // خطوط افقی یا عمودی بر اساس جهت مار
+                        if (i < snake.length - 1) {
+                            const nextSegment = snake[i + 1];
+                            
+                            if (segment.x === nextSegment.x) {
+                                // حرکت عمودی
+                                ctx.moveTo(segment.x + 2, segment.y + gridSize/2);
+                                ctx.lineTo(segment.x + gridSize - 2, segment.y + gridSize/2);
+                            } else {
+                                // حرکت افقی
+                                ctx.moveTo(segment.x + gridSize/2, segment.y + 2);
+                                ctx.lineTo(segment.x + gridSize/2, segment.y + gridSize - 2);
+                            }
+                        }
+                        
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            // رسم سر مار با جزئیات بیشتر
+            function drawSnakeHead() {
+                if (snake.length === 0) return;
+                
+                const head = snake[0];
+                
+                // چشم‌های مار
+                ctx.fillStyle = '#ffffff';
+                
+                // محاسبه موقعیت چشم‌ها بر اساس جهت مار
+                let eye1X, eye1Y, eye2X, eye2Y;
+                
+                switch(direction) {
+                    case 'up':
+                        eye1X = head.x + gridSize/3;
+                        eye1Y = head.y + gridSize/3;
+                        eye2X = head.x + gridSize*2/3;
+                        eye2Y = head.y + gridSize/3;
+                        break;
+                    case 'down':
+                        eye1X = head.x + gridSize/3;
+                        eye1Y = head.y + gridSize*2/3;
+                        eye2X = head.x + gridSize*2/3;
+                        eye2Y = head.y + gridSize*2/3;
+                        break;
+                    case 'left':
+                        eye1X = head.x + gridSize/3;
+                        eye1Y = head.y + gridSize/3;
+                        eye2X = head.x + gridSize/3;
+                        eye2Y = head.y + gridSize*2/3;
+                        break;
+                    case 'right':
+                        eye1X = head.x + gridSize*2/3;
+                        eye1Y = head.y + gridSize/3;
+                        eye2X = head.x + gridSize*2/3;
+                        eye2Y = head.y + gridSize*2/3;
+                        break;
+                }
+                
+                ctx.beginPath();
+                ctx.arc(eye1X, eye1Y, 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(eye2X, eye2Y, 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // دهان مار
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                
+                switch(direction) {
+                    case 'up':
+                        ctx.moveTo(head.x + gridSize/3, head.y + gridSize*2/3);
+                        ctx.lineTo(head.x + gridSize*2/3, head.y + gridSize*2/3);
+                        break;
+                    case 'down':
+                        ctx.moveTo(head.x + gridSize/3, head.y + gridSize/3);
+                        ctx.lineTo(head.x + gridSize*2/3, head.y + gridSize/3);
+                        break;
+                    case 'left':
+                        ctx.moveTo(head.x + gridSize*2/3, head.y + gridSize/3);
+                        ctx.lineTo(head.x + gridSize*2/3, head.y + gridSize*2/3);
+                        break;
+                    case 'right':
+                        ctx.moveTo(head.x + gridSize/3, head.y + gridSize/3);
+                        ctx.lineTo(head.x + gridSize/3, head.y + gridSize*2/3);
+                        break;
+                }
+                
+                ctx.stroke();
+            }
+            
+            // پایان بازی
+            function gameOver() {
+                isGameOver = true;
+                clearInterval(gameLoop);
+                
+                // پخش صدای پایان بازی
+                crashSound.currentTime = 0;
+                crashSound.play();
+                
+                // توقف موسیقی
+                bgMusic.pause();
+                
+                // نمایش پنل پایان بازی
+                finalScoreDisplay.textContent = `امتیاز نهایی: ${score}`;
+                gameOverPanel.style.display = 'block';
+            }
+            
+            // تکمیل مرحله
+            function levelComplete() {
+                isPaused = true;
+                
+                // پخش صدای تکمیل مرحله
+                levelupSound.currentTime = 0;
+                levelupSound.play();
+                
+                // نمایش پنل تکمیل مرحله
+                levelScoreDisplay.textContent = `امتیاز این مرحله: ${score}`;
+                levelCompletePanel.style.display = 'block';
+            }
+            
+            // شروع مرحله بعدی
+            function nextLevel() {
+                level++;
+                foodEatenInLevel = 0;
+                
+                // افزایش سرعت بازی بر اساس سطح
+                gameSpeed = Math.max(50, gameSpeed - 10);
+                
+                // ایجاد مار جدید در مرکز
+                const startX = Math.floor(canvas.width / 2 / gridSize) * gridSize;
+                const startY = Math.floor(canvas.height / 2 / gridSize) * gridSize;
+                
+                snake = [];
+                for (let i = 0; i < 5; i++) {
+                    snake.push({
+                        x: startX - i * gridSize,
+                        y: startY
+                    });
+                }
+                
+                // تنظیم جهت اولیه
+                direction = 'right';
+                nextDirection = 'right';
+                
+                // ایجاد غذا و موانع جدید
+                createFood();
+                createObstacles();
+                
+                // پنهان کردن پنل تکمیل مرحله
+                levelCompletePanel.style.display = 'none';
+                
+                // ادامه بازی
+                isPaused = false;
+                clearInterval(gameLoop);
+                gameLoop = setInterval(gameUpdate, gameSpeed);
+            }
+            
+            // کنترل‌های صفحه‌کلید
+            document.addEventListener('keydown', (e) => {
+                if (isPaused || isGameOver) return;
+                
+                switch(e.key) {
+                    case 'ArrowUp':
+                    case 'w':
+                    case 'W':
+                        if (direction !== 'down') nextDirection = 'up';
+                        break;
+                    case 'ArrowDown':
+                    case 's':
+                    case 'S':
+                        if (direction !== 'up') nextDirection = 'down';
+                        break;
+                    case 'ArrowLeft':
+                    case 'a':
+                    case 'A':
+                        if (direction !== 'right') nextDirection = 'left';
+                        break;
+                    case 'ArrowRight':
+                    case 'd':
+                    case 'D':
+                        if (direction !== 'left') nextDirection = 'right';
+                        break;
+                    case ' ':
+                        // مکث/ادامه بازی با فاصله
+                        togglePause();
+                        break;
+                }
+            });
+            
+            // کنترل لمسی برای دستگاه‌های موبایل
+            let touchStartX = 0;
+            let touchStartY = 0;
+            
+            document.addEventListener('touchstart', (e) => {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }, false);
+            
+            document.addEventListener('touchmove', (e) => {
+                if (!touchStartX || !touchStartY || isPaused || isGameOver) return;
+                
+                const touchEndX = e.touches[0].clientX;
+                const touchEndY = e.touches[0].clientY;
+                
+                const dx = touchEndX - touchStartX;
+                const dy = touchEndY - touchStartY;
+                
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    // حرکت افقی
+                    if (dx > 0 && direction !== 'left') {
+                        nextDirection = 'right';
+                    } else if (dx < 0 && direction !== 'right') {
+                        nextDirection = 'left';
+                    }
+                } else {
+                    // حرکت عمودی
+                    if (dy > 0 && direction !== 'up') {
+                        nextDirection = 'down';
+                    } else if (dy < 0 && direction !== 'down') {
+                        nextDirection = 'up';
+                    }
+                }
+                
+                touchStartX = 0;
+                touchStartY = 0;
+                e.preventDefault();
+            }, false);
+            
+            // کنترل دکمه مکث
+            pauseBtn.addEventListener('click', togglePause);
+            
+            // تابع تغییر حالت مکث/ادامه
+            function togglePause() {
+                isPaused = !isPaused;
+                pauseBtn.textContent = isPaused ? 'ادامه' : 'توقف';
+                
+                if (isPaused) {
+                    bgMusic.pause();
+                } else {
+                    bgMusic.play();
+                }
+            }
+            
+            // کنترل دکمه شروع بازی
+            startBtn.addEventListener('click', () => {
+                saveSettings();
+                setBackgroundTheme();
+                initGame();
+            });
+            
+            // کنترل دکمه شروع مجدد
+            restartBtn.addEventListener('click', initGame);
+            
+            // کنترل دکمه مرحله بعدی
+            nextLevelBtn.addEventListener('click', nextLevel);
+            
+            // بارگیری تنظیمات و آماده‌سازی بازی
+            loadSettings();
+            setBackgroundTheme();
+        });
+    </script>
+</body>
+</html>

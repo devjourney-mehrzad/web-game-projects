@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دویدن برای خوراکی‌ها!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap');
+        
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --dark: #292F36;
+            --light: #F7FFF7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #292F36 0%, #1A1E23 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--light);
+            perspective: 1000px;
+        }
+        
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 80vh;
+            max-height: 700px;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+        
+        #game-wrapper:hover {
+            transform: rotateX(5deg);
+        }
+        
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            overflow: hidden;
+        }
+        
+        #road {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 150px;
+            background-color: #555;
+            background-image: 
+                linear-gradient(90deg, #777 1px, transparent 1px),
+                linear-gradient(#777 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 1;
+        }
+        
+        #player {
+            position: absolute;
+            width: 80px;
+            height: 120px;
+            bottom: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            transition: transform 0.1s ease;
+        }
+        
+        #player img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+        
+        .food {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: 5;
+            filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.3));
+            transition: transform 0.1s ease;
+        }
+        
+        .food:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+        
+        #score-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 25px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 20;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        
+        #score-icon {
+            font-size: 24px;
+            color: var(--accent);
+        }
+        
+        #score-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        #lives-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 25px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 20;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        
+        #lives-icon {
+            font-size: 24px;
+            color: #FF6B6B;
+        }
+        
+        #lives-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        #game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        
+        #game-over h2 {
+            font-size: 48px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+        
+        #final-score {
+            font-size: 28px;
+            margin-bottom: 40px;
+            color: white;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(41, 47, 54, 0.9), rgba(26, 30, 35, 0.9));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        
+        #title {
+            font-size: 60px;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        #subtitle {
+            font-size: 20px;
+            margin-bottom: 40px;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 80%;
+            text-align: center;
+            line-height: 1.6;
+        }
+        
+        #character-preview {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 30px;
+            animation: bounce 2s infinite;
+        }
+        
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 5s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        @keyframes run {
+            0% { transform: translateX(-50%) scaleX(1); }
+            50% { transform: translateX(-50%) scaleX(1.05); }
+            100% { transform: translateX(-50%) scaleX(1); }
+        }
+        
+        .combo {
+            position: absolute;
+            font-size: 30px;
+            font-weight: bold;
+            color: var(--accent);
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+            animation: combo 1s forwards;
+            z-index: 15;
+        }
+        
+        @keyframes combo {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+        
+        #speed-meter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+            z-index: 20;
+        }
+        
+        #speed-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        #speed-text {
+            position: absolute;
+            top: -25px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 14px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 600px) {
+            #title {
+                font-size: 40px;
+            }
+            
+            #subtitle {
+                font-size: 16px;
+            }
+            
+            #player {
+                width: 60px;
+                height: 90px;
+            }
+            
+            .food {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-wrapper">
+        <div id="game-container">
+            <div id="road"></div>
+            <div id="player">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjRkZBNjRFIiBkPSJNMjU2IDhDMTE5IDggOCAxMTkgOCAyNTZzMTExIDI0OCAyNDggMjQ4IDI0OC0xMTEgMjQ4LTI0OFMzOTMgOCAyNTYgOHptMCA0NDhjLTExMC41IDAtMjAwLTg5LjUtMjAwLTIwMFMxNDUuNSA1NiAyNTYgNTZzMjAwIDg5LjUgMjAwIDIwMC04OS41IDIwMC0yMDAgMjAwem0xMDQuMi0yODEuNWMtOS40LTkuNC0yNC42LTkuNC0zMy45IDBsLTE3IDE3LTcxLTcxYy05LjQtOS40LTI0LjYtOS40LTMzLjkgMC05LjQgOS40LTkuNCAyNC42IDAgMzRsODggODhjNC41IDQuNSAxMC42IDcgMTcgN3MxMi41LTIuNSAxNy03bDMzLTMzYzkuNC05LjQgOS40LTI0LjYgMC0zNHoiLz48L3N2Zz4=" alt="Player">
+            </div>
+            
+            <div id="score-container">
+                <span id="score-icon">🏆</span>
+                <span id="score-display">0</span>
+            </div>
+            
+            <div id="lives-container">
+                <span id="lives-icon">❤️</span>
+                <span id="lives-display">5</span>
+            </div>
+            
+            <div id="speed-meter">
+                <div id="speed-fill"></div>
+                <div id="speed-text">سرعت: 1x</div>
+            </div>
+            
+            <div id="game-over">
+                <h2>بازی تمام شد!</h2>
+                <div id="final-score">امتیاز نهایی: 0</div>
+                <button class="btn" id="restart-btn">دوباره بازی کن</button>
+            </div>
+            
+            <div id="start-screen">
+                <h1 id="title">دویدن برای خوراکی‌ها!</h1>
+                <p id="subtitle">با کلیدهای چپ و راست حرکت کن و تمام خوراکی‌ها رو جمع کن! مواظب باش نریزن زمین!</p>
+                <div id="character-preview">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjRkZBNjRFIiBkPSJNMjU2IDhDMTE5IDggOCAxMTkgOCAyNTZzMTExIDI0OCAyNDggMjQ4IDI0OC0xMTEgMjQ4LTI0OFMzOTMgOCAyNTYgOHptMCA0NDhjLTExMC41IDAtMjAwLTg5LjUtMjAwLTIwMFMxNDUuNSA1NiAyNTYgNTZzMjAwIDg5LjUgMjAwIDIwMC04OS41IDIwMC0yMDAgMjAwem0xMDQuMi0yODEuNWMtOS40LTkuNC0yNC42LTkuNC0zMy45IDBsLTE3IDE3LTcxLTcxYy05LjQtOS40LTI0LjYtOS40LTMzLjkgMC05LjQgOS40LTkuNCAyNC42IDAgMzRsODggODhjNC41IDQuNSAxMC42IDcgMTcgN3MxMi41LTIuNSAxNy03bDMzLTMzYzkuNC05LjQgOS40LTI0LjYgMC0zNHoiLz48L3N2Zz4=" alt="Player" style="width:100%;height:100%;">
+                </div>
+                <button class="btn" id="start-btn">شروع بازی</button>
+            </div>
+            
+            <div class="particles" id="particles"></div>
+        </div>
+    </div>
+
+    <script>
+        // عناصر DOM
+        const gameContainer = document.getElementById('game-container');
+        const player = document.getElementById('player');
+        const scoreDisplay = document.getElementById('score-display');
+        const livesDisplay = document.getElementById('lives-display');
+        const gameOverScreen = document.getElementById('game-over');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+        const startScreen = document.getElementById('start-screen');
+        const startBtn = document.getElementById('start-btn');
+        const speedFill = document.getElementById('speed-fill');
+        const speedText = document.getElementById('speed-text');
+        const particlesContainer = document.getElementById('particles');
+        
+        // متغیرهای بازی
+        let score = 0;
+        let lives = 5;
+        let gameSpeed = 2;
+        let gameInterval;
+        let foodInterval;
+        let difficultyInterval;
+        let isGameRunning = false;
+        let playerPosition = gameContainer.offsetWidth / 2;
+        let keysPressed = {};
+        let touchStartX = 0;
+        let comboCount = 0;
+        let lastComboTime = 0;
+        
+        // خوراکی‌های ممکن
+        const foods = [
+            { emoji: '🍔', color: '#FFA726' },
+            { emoji: '🍕', color: '#F57C00' },
+            { emoji: '🍟', color: '#FFCA28' },
+            { emoji: '🌭', color: '#E65100' },
+            { emoji: '🍦', color: '#81D4FA' },
+            { emoji: '🍩', color: '#5D4037' },
+            { emoji: '🍪', color: '#6D4C41' },
+            { emoji: '🎂', color: '#EC407A' },
+            { emoji: '🍫', color: '#5D4037' },
+            { emoji: '🍭', color: '#AB47BC' }
+        ];
+        
+        // ایجاد ذرات پس‌زمینه
+        function createParticles() {
+            particlesContainer.innerHTML = '';
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.width = `${Math.random() * 10 + 5}px`;
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                particle.style.animationDuration = `${Math.random() * 5 + 5}s`;
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // رویدادهای کیبورد
+        document.addEventListener('keydown', (e) => {
+            keysPressed[e.key] = true;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keysPressed[e.key] = false;
+        });
+        
+        // رویدادهای لمسی
+        gameContainer.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            e.preventDefault();
+        });
+        
+        gameContainer.addEventListener('touchmove', (e) => {
+            if (!isGameRunning) return;
+            
+            const touchX = e.touches[0].clientX;
+            const touchDiff = touchX - touchStartX;
+            
+            movePlayer(touchDiff * 0.5);
+            
+            touchStartX = touchX;
+            e.preventDefault();
+        });
+        
+        // شروع بازی
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+        
+        function startGame() {
+            // ریست کردن متغیرهای بازی
+            score = 0;
+            lives = 5;
+            gameSpeed = 2;
+            comboCount = 0;
+            isGameRunning = true;
+            playerPosition = gameContainer.offsetWidth / 2;
+            
+            // پاک کردن تمام خوراکی‌های باقی‌مانده
+            document.querySelectorAll('.food').forEach(food => food.remove());
+            
+            // آپدیت نمایشگرها
+            updateScore();
+            updateLives();
+            updateSpeed();
+            
+            // مخفی کردن صفحه‌های شروع و پایان
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            
+            // تنظیم موقعیت اولیه بازیکن
+            player.style.left = playerPosition + 'px';
+            
+            // شروع انیمیشن دویدن
+            player.style.animation = 'run 0.5s infinite';
+            
+            // ایجاد ذرات
+            createParticles();
+            
+            // شروع حلقه‌های بازی
+            clearIntervals();
+            gameInterval = setInterval(updateGame, 16);
+            foodInterval = setInterval(createFood, 1000);
+            difficultyInterval = setInterval(increaseDifficulty, 10000);
+        }
+        
+        function clearIntervals() {
+            clearInterval(gameInterval);
+            clearInterval(foodInterval);
+            clearInterval(difficultyInterval);
+        }
+        
+        function updateGame() {
+            if (!isGameRunning) return;
+            
+            // حرکت بازیکن
+            if (keysPressed['ArrowRight'] || keysPressed['d']) {
+                movePlayer(10);
+            }
+            if (keysPressed['ArrowLeft'] || keysPressed['a']) {
+                movePlayer(-10);
+            }
+            
+            // حرکت خوراکی‌ها و بررسی برخورد
+            const foods = document.querySelectorAll('.food');
+            foods.forEach(food => {
+                const foodTop = parseInt(food.style.top) || 0;
+                const newTop = foodTop + gameSpeed;
+                food.style.top = newTop + 'px';
+                
+                // بررسی برخورد با بازیکن
+                if (checkCollision(player, food)) {
+                    food.remove();
+                    handleFoodCollection();
+                }
+                
+                // بررسی افتادن خوراکی به زمین
+                if (newTop > gameContainer.offsetHeight) {
+                    food.remove();
+                    handleMissedFood();
+                    
+                    if (lives <= 0) {
+                        endGame();
+                    }
+                }
+            });
+        }
+        
+        function movePlayer(amount) {
+            playerPosition += amount;
+            
+            // محدود کردن حرکت بازیکن به داخل صفحه
+            if (playerPosition < 40) {
+                playerPosition = 40;
+            }
+            if (playerPosition > gameContainer.offsetWidth - 40) {
+                playerPosition = gameContainer.offsetWidth - 40;
+            }
+            
+            player.style.left = playerPosition + 'px';
+        }
+        
+        function createFood() {
+            if (!isGameRunning) return;
+            
+            const food = document.createElement('div');
+            food.className = 'food';
+            
+            // انتخاب تصادفی یک خوراکی
+            const randomFood = foods[Math.floor(Math.random() * foods.length)];
+            
+            // تنظیم موقعیت و ظاهر خوراکی
+            const leftPos = Math.random() * (gameContainer.offsetWidth - 50);
+            food.style.left = leftPos + 'px';
+            food.style.top = '-50px';
+            food.style.color = randomFood.color;
+            food.innerHTML = `<span style="font-size: 40px">${randomFood.emoji}</span>`;
+            
+            // انیمیشن چرخش
+            food.style.transform = `rotate(${Math.random() * 360}deg)`;
+            
+            gameContainer.appendChild(food);
+        }
+        
+        function checkCollision(player, food) {
+            const playerRect = player.getBoundingClientRect();
+            const foodRect = food.getBoundingClientRect();
+            
+            return !(
+                playerRect.right < foodRect.left ||
+                playerRect.left > foodRect.right ||
+                playerRect.bottom < foodRect.top + 30 || // فقط بالای بازیکن
+                playerRect.top > foodRect.bottom
+            );
+        }
+        
+        function handleFoodCollection() {
+            // افزایش امتیاز با توجه به کامبو
+            const now = Date.now();
+            if (now - lastComboTime < 2000) {
+                comboCount++;
+            } else {
+                comboCount = 1;
+            }
+            lastComboTime = now;
+            
+            const comboBonus = Math.min(comboCount, 5);
+            score += 10 + (comboBonus * 2);
+            
+            // نمایش کامبو
+            if (comboCount > 1) {
+                showCombo(comboCount);
+            }
+            
+            // انیمیشن بازیکن
+            player.style.transform = `translateX(-50%) scale(1.2)`;
+            setTimeout(() => {
+                player.style.transform = `translateX(-50%) scale(1)`;
+            }, 200);
+            
+            updateScore();
+            playSound('collect');
+        }
+        
+        function handleMissedFood() {
+            lives--;
+            comboCount = 0;
+            
+            // انیمیشن لرزش صفحه
+            gameContainer.style.transform = 'translateX(5px)';
+            setTimeout(() => {
+                gameContainer.style.transform = 'translateX(-5px)';
+                setTimeout(() => {
+                    gameContainer.style.transform = 'translateX(0)';
+                }, 50);
+            }, 50);
+            
+            updateLives();
+            playSound('miss');
+        }
+        
+        function showCombo(count) {
+            const combo = document.createElement('div');
+            combo.className = 'combo';
+            combo.textContent = `COMBO x${count}!`;
+            combo.style.left = `${playerPosition}px`;
+            combo.style.top = `${gameContainer.offsetHeight - 250}px`;
+            gameContainer.appendChild(combo);
+            
+            setTimeout(() => {
+                combo.remove();
+            }, 1000);
+        }
+        
+        function updateScore() {
+            scoreDisplay.textContent = score;
+        }
+        
+        function updateLives() {
+            livesDisplay.textContent = lives;
+        }
+        
+        function updateSpeed() {
+            const speedPercentage = (gameSpeed / 10) * 100;
+            speedFill.style.width = `${speedPercentage}%`;
+            speedText.textContent = `سرعت: ${gameSpeed.toFixed(1)}x`;
+        }
+        
+        function increaseDifficulty() {
+            if (!isGameRunning) return;
+            
+            gameSpeed += 0.5;
+            updateSpeed();
+            
+            // کاهش فاصله بین تولید خوراکی‌ها
+            clearInterval(foodInterval);
+            const newInterval = Math.max(300, 1000 - (score / 10));
+            foodInterval = setInterval(createFood, newInterval);
+        }
+        
+        function endGame() {
+            isGameRunning = false;
+            clearIntervals();
+            player.style.animation = 'none';
+            
+            finalScoreDisplay.textContent = `امتیاز نهایی: ${score}`;
+            gameOverScreen.style.display = 'flex';
+            playSound('gameover');
+        }
+        
+        function playSound(type) {
+            // در یک بازی واقعی می‌توانید از فایل‌های صوتی استفاده کنید
+            try {
+                if (type === 'collect') {
+                    const audio = new Audio(`data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...`);
+                    audio.volume = 0.3;
+                    audio.play().catch(e => {});
+                } else if (type === 'miss') {
+                    const audio = new Audio(`data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...`);
+                    audio.volume = 0.3;
+                    audio.play().catch(e => {});
+                } else if (type === 'gameover') {
+                    const audio = new Audio(`data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...`);
+                    audio.volume = 0.4;
+                    audio.play().catch(e => {});
+                }
+            } catch (e) {
+                console.log("خطا در پخش صدا:", e);
+            }
+        }
+        
+        // ایجاد ذرات در ابتدا
+        createParticles();
+    </script>
+</body>
+</html>
